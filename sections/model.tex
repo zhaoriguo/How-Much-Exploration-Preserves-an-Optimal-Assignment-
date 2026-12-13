@@ -1,0 +1,51 @@
+\section{The experiment}\label{sec:model}
+There are $\ell\ge2$ active workers and a protected reference, so $n=\ell+1$. Put $k=\ell-1$. A state $U\in\R^{n\times d}$ has last row zero and active rows summing to zero. Write $\ip{U}{V}_n=\tr(U^\top V)/n$ and $\nn{U}_n^2=\ip{U}{U}_n$. Fix an $n\times k$ matrix $Q$ with orthonormal columns spanning the subspace of balanced vectors with final entry zero. Thus $QQ^\top U=U$. The reference stays at the common center and has no unknown offset.
+
+\paragraph{Decisions and observations.}
+Start from $U_0=0$. In round $t=1,\ldots,T$, the coordinator proposes a state $V_t$. For $t\ge2$ it also sets a retention $a_t\in[0,1]$. The coordinator can use all past observations, assignments and its own randomization. Set $a_1=0$. The realized schedule $(a_2,\ldots,a_T)$ must belong almost surely to a given nonempty compact set $\cA\subset[0,1]^{T-1}$. A singleton prescribes a schedule. A box permits arbitrary causal choices in the indicated intervals.
+
+Let $\mathcal F_t^-$ denote this history through the current proposal. A permutation matrix $P_t$ acting only on active rows assigns the probes. Set $P_1=I$ and require, for given $p_t\in[0,1]$,
+\begin{equation}\label{eq:mean}
+ U_t=P_t V_t,\qquad \E[P_t Q\mid\mathcal F_t^-]=q_t Q,\qquad q_t=1-p_t\quad(t\ge2).
+\end{equation}
+For example, with probability $p_t$ redraw uniformly among all active permutations and otherwise leave the proposal in order. Redrawing uniformly among cyclic shifts gives the same mean. Both redraws allow the identity, so $p_t$ is a redraw probability in these examples. It need not equal the probability that a given worker moves.
+
+The coordinator learns $P_t$ and receives
+\begin{equation}\label{eq:obs}
+ Y_t=Q^\top U_t\theta+\sigma\xi_t,\qquad
+ \E[\xi_t\mid\mathcal F_t^+]=0,\qquad
+ \E[\xi_t\xi_t^\top\mid\mathcal F_t^+]\preceq I_k,
+\end{equation}
+where $\mathcal F_t^+$ includes the assignment, $\theta\in\R^d$ is unknown and $\sigma>0$. For example, a noisy query at displacement $u$ for a score $c_t+u^\top\theta-\nn{u}^2/2$ reduces to \eqref{eq:obs} by adding back the known quadratic and projecting away the common intercept. This reduction requires the conditional noise bound after projection. The model does not assume linearity of an arbitrary objective.
+
+\paragraph{Two costs.}
+The work to install the assigned probes and the excess movement due to their labels are
+\begin{align}
+ C_t&=\nn{U_t-a_t U_{t-1}}_n^2,\nonumber\\
+ \Lambda_t&=\nn{U_t-U_{t-1}}_n^2-
+             \min_{R\in\mathfrak S_n}\nn{R U_t-U_{t-1}}_n^2. \label{eq:bills}
+\end{align}
+Here $\mathfrak S_n$ is the set of all permutation matrices, including permutations that move the reference in the benchmark. The physical reassignment always fixes it. The minimum is the squared Wasserstein distance of the two uniform row measures. Expanding squares gives
+\[
+ C_t=\min_{R\in\mathfrak S_n}\nn{R U_t-a_t U_{t-1}}_n^2+a_t\Lambda_t .
+\]
+The second budget thus constrains the part of movement that could have been avoided by a better matching before retention. It can matter even when $a_t=0$. We charge neither the choice of the common center nor the cost of reading a response. The price of installing a state is quadratic and need not equal its encoded length.
+
+For $r_t=\nn{V_t}_n=\nn{U_t}_n$, put
+\[
+ h_t=\ip{U_{t-1}}{V_t}_n,\qquad M_t=\max_{R\in\mathfrak S_n}\ip{U_{t-1}}{R V_t}_n .
+\]
+The identity and the mean over permutations give $M_t\ge\max(0,h_t)$. For $t\ge2$,
+\begin{align}
+ \E[C_t\mid\mathcal F_t^-]&=r_t^2+a_t^2 r_{t-1}^2-2a_t q_t h_t,\nonumber\\
+ \E[\Lambda_t\mid\mathcal F_t^-]&=2(M_t-q_t h_t)\ge 2p_t M_t . \label{eq:conditional}
+\end{align}
+At the first round $C_1=r_1^2$ and $\Lambda_1=0$. The same proposed probes can incur quite different costs. With two opposite active rows repeated in order, $h_t=M_t=r_t^2$. If their order is reversed in the proposal, $h_t=-r_t^2$ and $M_t$ stays the same.
+
+\paragraph{Criterion.}
+A policy includes the terminal estimator. It has no information about $\theta$ other than the recorded experiment. Write $\mathcal P$ for the class of laws satisfying \eqref{eq:mean}--\eqref{eq:obs}, including independent uniform redraws with independent standard Gaussian noise. Policy randomization uses private coins independent of the parameter. For $B>0$ and $L\ge0$ we study
+\begin{equation}\label{eq:minimax}
+ \cR(B,L)=\inf_{\pi}\ \sup_{\theta\in\R^d,\,\mathbb P\in\mathcal P}
+ \E_{\theta,\mathbb P}^{\pi}\nn{\widehat\theta-\theta}^2 ,
+\end{equation}
+where $\E\sum_t C_t\le B$ and $\E\sum_t\Lambda_t\le L$ must hold for every parameter and law. These are expected totals, so a realization may exceed either budget. For $e>0$ let $B^*(e,L)$ denote the least work budget for worst-case risk at most $e$ subject to the second cap. We use $e$ for the total squared error across all coordinates.

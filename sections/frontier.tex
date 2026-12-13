@@ -1,0 +1,143 @@
+\section{The exact terminal frontier}\label{sec:frontier}
+For a price $\eta\ge0$ on excess movement define a tridiagonal matrix $K_\eta(a)$ with entries
+\begin{equation}\label{eq:K}
+ \begin{split}
+ K_{tt}&=1+a_{t+1}^2\quad(t<T),\qquad K_{TT}=1,\\
+ K_{t-1,t}&=K_{t,t-1}=-b_t,\qquad b_t=\pos{a_t q_t-\eta p_t}\quad(2\le t\le T).
+ \end{split}
+\end{equation}
+Write $H_\eta(a)=K_\eta(a)\otimes I_k$. Let $\nu_1\le\cdots\le\nu_{kT}$ be its eigenvalues with multiplicities. For $kT\ge d$ put
+\begin{equation}\label{eq:D}
+ D_\eta(a)=\sum_{j=1}^d\sqrt{\nu_j},\quad
+ D_*(\eta)=\min_{a\in\cA}D_\eta(a),\quad
+ F_e(\eta)=\frac{\sigma^2}{ne}D_*(\eta)^2 .
+\end{equation}
+Here $[s]_+=\max(s,0)$. Each eigenvalue of the $T\times T$ matrix appears $k$ times. A link with $p_t>0$ vanishes at price $a_tq_t/p_t$. Let $\eta_{\max}$ be the largest such threshold over all schedules and links, or zero if none exist.
+
+\begin{theorem}[Two expected budgets]\label{thm:main}
+If $kT<d$, the minimax risk is infinite. Otherwise
+\begin{align}
+ B^*(e,L)&=\max_{0\le\eta\le\eta_{\max}}\{F_e(\eta)-\eta L\},\label{eq:work}\\
+ \cR(B,L)&=\frac{\sigma^2}{n}
+ \max_{0\le\eta\le\eta_{\max}}\frac{D_*(\eta)^2}{B+\eta L}.\label{eq:risk}
+\end{align}
+A random choice at time zero between at most two plans attains each finite optimum. Each plan fixes the retention schedule and probes in coordinates that follow observed assignments. No plan needs to use the responses to choose subsequent actions. The values remain the same if the coordinator may raise the redraw parameters above their prescribed values before each assignment.
+\end{theorem}
+
+For a singleton $\cA$, the calculation requires a one-dimensional price search and symmetric tridiagonal eigendecompositions. With multiple schedules, minimization over $\cA$ takes place \emph{inside} the price maximization. A distinct schedule can support each side of a change in slope. The theorem gives a variational characterization for arbitrary compact sets. The cost of globally minimizing over a large set can be substantial.
+
+\subsection{From random assignments to a quadratic bound}
+Let $O_0=I$ and $O_t=P_t O_{t-1}$. Define $k\times d$ matrices $X_t$ and their vertical stack $X$ by
+\[
+ X_t=Q^\top O_{t-1}^\top V_t/\sqrt n,\qquad
+ U_t=\sqrt n\,O_t Q X_t,\qquad G=X^\top X=\sum_t U_t^\top U_t/n .
+\]
+In these coordinates $r_t^2=\nn{X_t}_F^2$ and $h_t=\tr(X_{t-1}^\top X_t)$. A plan with fixed $X$ can be implemented by proposing $V_t=\sqrt n\,O_{t-1}QX_t$ before seeing $P_t$.
+
+\begin{lemma}[Price bound]\label{lem:price}
+For any policy and fixed price,
+\[
+ \E\sum_t(C_t+\eta\Lambda_t)\ \ge\
+ \E\,\tr(X^\top H_\eta(a)X).
+\]
+On a link with $b_t>0$, $M_t=h_t$ suffices for equality. On a link with $b_t=0$, $M_t=h_t=0$ suffices. For every allowed schedule,
+$T^{-2} I\preceq K_\eta(a)\preceq 4I$.
+\end{lemma}
+\begin{proof}
+In \eqref{eq:conditional} the terms involving the pairing are
+$2\eta M_t-2(a_t+\eta)q_t h_t$. For $a_tq_t\ge\eta p_t$ use $M_t\ge h_t$. Otherwise the expression is nonnegative by $M_t\ge\max(0,h_t)$. This yields the coefficient $-2b_t$ in expectation. The calculation conditions on each proposal separately, even if the schedule depends on earlier responses.
+
+For $x\in\R^T$, $x_0=0$, the quadratic form is bounded below by $\sum_t(|x_t|-a_t|x_{t-1}|)^2$ since $0\le b_t\le a_t$. Denote the differences inside the squares by $z_t$. Then $|x_t|\le\sum_{j\le t}|z_j|$, which gives $\nn{x}^2\le T^2\nn{z}^2$. The upper bound follows from the absolute row sums of $K_\eta$.
+\end{proof}
+
+\subsection{Information on adaptive paths}
+\begin{lemma}[Regularized trace inequality]\label{lem:trace}
+For $H=H_\eta(a)$, $kT\ge d$ and $\delta>0$,
+\[
+ D_\eta(a)^2\le
+ \left(\tr(X^\top H X)+4d\delta\right)\tr((G+\delta I)^{-1}).
+\]
+For full column rank the same bound holds at $\delta=0$. With the restriction $\tr(G^{-1})\le 1/c$, $c>0$, the minimum of $\tr(X^\top H X)$ is $cD_\eta(a)^2$.
+\end{lemma}
+\begin{proof}
+Write $X=U G^{1/2}$ with $U^\top U=I_d$, extending the polar factor on the nullspace if needed. The ordered eigenvalues of $J=U^\top H U$ dominate the first $d$ eigenvalues of $H$ by the variational principle. For $A=G+\delta I$, Frobenius Cauchy--Schwarz gives
+\[
+ D_\eta(a)\le\tr J^{1/2}
+ =\ip{A^{1/2}J^{1/2}}{A^{-1/2}}_F
+ \le\sqrt{\tr(AJ)\tr(A^{-1})}.
+\]
+Now use $\tr J\le4d$. For the last claim take orthonormal eigenvectors $u_j$ of $H$ for the $d$ lowest modes and choose columns
+\begin{equation}\label{eq:construction}
+ X_{\cdot j}=\sqrt{s_j}\,u_j,\qquad s_j=\frac{cD_\eta(a)}{\sqrt{\nu_j}} .
+\end{equation}
+They meet the trace constraint with equality and attain the stated minimum. Equality requires a minimizing subspace for the sum of the lowest $d$ eigenvalues and $G=cD_\eta(a)J^{-1/2}$ in its polar basis. Indeed each eigenvalue comparison must be tight and equality in Cauchy--Schwarz gives $GJ^{1/2}$ proportional to the identity.
+\end{proof}
+
+\paragraph{Lower bound in Theorem~\ref{thm:main}.}
+Restrict nature to the independent redraw and Gaussian submodel. Give $\theta$ a $N(0,\tau^2 I_d)$ prior. Conditional on the recorded history and policy coins, the posterior covariance is
+\[
+ \frac{\sigma^2}{n}(G+\delta I)^{-1},\qquad \delta=\frac{\sigma^2}{n\tau^2}.
+\]
+To see this, multiply the sequential conditional likelihoods. Given the past, policy factors and the redraw kernel contribute no parameter-dependent terms. Each conditional response has design $Q^\top U_t$, and $(Q^\top U_t)^\top Q^\top U_t=U_t^\top U_t$. Completing the square gives the formula even for a response-dependent $G$. Treating the responses as independent conditional on the entire realized design would generally be invalid.
+
+The Bayes risk of any estimator is at least the expected posterior trace. For $kT<d$ at least $d-kT$ directions retain prior variance $\tau^2$. Otherwise Lemmas~\ref{lem:price} and~\ref{lem:trace}, the pathwise inequality $D_\eta(a)\ge D_*(\eta)$ and Jensen's inequality give
+\[
+ \sup_{\theta,\mathbb P}\E_{\theta,\mathbb P}\nn{\widehat\theta-\theta}^2
+ \ \ge\ \frac{\sigma^2}{n}\,
+ \frac{D_*(\eta)^2}{B+\eta L+4d\delta}.
+\]
+The uniform budget conditions ensure the same bounds after averaging over the prior. Take $\tau\to\infty$. This proves the two lower bounds for prescribed redraw parameters.
+
+\subsection{Why a spectral solution realizes the row matchings}\label{sec:rotation}
+\begin{lemma}[Simultaneous attainment]\label{lem:rotation}
+For fixed $a,p,\eta$ one can choose \eqref{eq:construction} so that
+$X_{t-1}X_t^\top$ is positive semidefinite on every link with $b_t>0$ and zero on every other link. The corresponding plan satisfies $M_t=h_t$ for all assignments and attains equality in Lemma~\ref{lem:price}.
+\end{lemma}
+\begin{proof}
+Split the time axis at each zero coupling. Use an eigenbasis supported on individual connected blocks, also when eigenvalues tie across blocks. Each column of $X$ then vanishes on one side of any split. This gives $X_{t-1}X_t^\top=0$ across it.
+
+Now fix a link with $b_t>0$. Replace $X_j$ by $R X_j$ for every $j\ge t$, using the same $R\in O(k)$. This preserves $G$, all diagonal costs and every other adjacent inner product. At the chosen link it replaces $h_t$ by $\tr(R^\top X_{t-1}X_t^\top)$. The maximum over $R$ is the sum of the singular values. The identity attains this maximum precisely when $X_{t-1}X_t^\top$ is symmetric positive semidefinite. Indeed, in a singular value decomposition the left and right unit vectors must agree for every positive singular value to attain equality in the trace bound. If the identity failed, the rotation would strictly decrease the quadratic objective while preserving the trace constraint in Lemma~\ref{lem:trace}. This contradicts optimality. Applying the argument separately at every link proves simultaneous positivity for the original design.
+
+Before the new assignment, the physical cross matrix equals
+\[
+ U_{t-1}V_t^\top/n =
+ O_{t-1} Q (X_{t-1}X_t^\top) Q^\top O_{t-1}^\top .
+\]
+It is positive semidefinite. The identity therefore maximizes the trace over all orthogonal matrices, including permutations that move the reference. On the split links the entire cross matrix vanishes. These are the sufficient conditions of Lemma~\ref{lem:price}.
+\end{proof}
+
+Take $c=\sigma^2/(ne)$, minimize $D_\eta(a)$ over $\cA$, and implement the resulting plan. Its total work and loss in expectation, denoted by $w$ and $l$, satisfy
+\begin{equation}\label{eq:line}
+ w=\sum_t(r_t^2+a_t^2r_{t-1}^2)-2\sum_{t=2}^T a_tq_t h_t,\qquad
+ l=2\sum_{t=2}^T p_t h_t,\qquad w+\eta l=F_e(\eta).
+\end{equation}
+They are the same for every admissible law. Use the estimator
+\[
+ \widehat\theta=(nG)^{-1}\sum_t U_t^\top QY_t .
+\]
+Given the chosen plan, $G$ is fixed. The noise contributions $U_t^\top Q\xi_t$ have zero cross moments across times by iterated conditioning. Their summed covariance is bounded above by $nG$. Thus the risk is at most $(\sigma^2/n)\tr(G^{-1})=e$, with equality under standard Gaussian noise. This argument does not condition on future permutations.
+
+\paragraph{Choosing larger redraw parameters.}
+Suppose $p'_t\ge p_t$ can be chosen before each assignment. For any fixed realized $(a,p')$, use Lemma~\ref{lem:rotation} for $p'$ with $c=1$. All adjacent inner products of that optimizer are nonnegative. Lowering $p'$ to $p$ increases the couplings and thus weakly decreases its quadratic cost. Minimizing once more gives $D_\eta(a;p)\le D_\eta(a;p')$. This comparison of minima is enough for the pathwise trace bound. The quadratic forms themselves need not be ordered for arbitrary signed inner products. For the lower bound use a redraw kernel at the chosen rate, independent given the decision. For attainment always choose the prescribed rates.
+
+\subsection{Closing the second budget}\label{sec:mix}
+For fixed $e$, every full-rank fixed plan with $\tr(G^{-1})\le ne/\sigma^2$ gives a line $w+\eta l$ above $F_e(\eta)$ by Lemmas~\ref{lem:price} and~\ref{lem:trace}. Here $w,l$ refer to its true expected bills, including any mismatch. Equation~\eqref{eq:line} supplies a touching line at every price. Thus $F_e$ is concave, nondecreasing and constant beyond $\eta_{\max}$. Continuity also follows directly from compactness and \eqref{eq:D}.
+
+Let $\eta_*$ maximize $F_e(\eta)-\eta L$. For $\eta_*>0$, take plans touching at prices approaching $\eta_*$ from below and from above. Their schedules have convergent subsequences by compactness. Equation~\eqref{eq:construction} and $T^{-2}\le\nu_j\le4$ give uniformly bounded matrices with singular values bounded away from zero. Their limits therefore define feasible plans. The true costs are continuous since the matching maximum is finite. For a price $s<\eta_*$ with touching slope $l_s$,
+\[
+ F_e(\eta_*)\le F_e(s)+(\eta_*-s)l_s,\qquad
+ F_e(\eta_*)-F_e(s)\ge(\eta_*-s)L .
+\]
+Consequently $l_s\ge L$ on the left and, by the reversed calculation, $l_s\le L$ on the right. Both limiting lines touch at $\eta_*$. This argument also applies at the last threshold by extending $F_e$ constantly. If $\eta_*=0$, the right limit alone gives loss at most $L$ and optimal work.
+
+Write $l_+\ge L\ge l_-$ for the two limiting losses. If distinct, draw the higher-loss plan with probability $(L-l_-)/(l_+-l_-)$. Each branch has risk at most $e$, and the mean work is $F_e(\eta_*)-\eta_*L$. Equal slopes require just one branch. Rearranging the requirement $B\ge F_e(\eta)-\eta L$ for every $\eta$ yields \eqref{eq:risk}. This proves Theorem~\ref{thm:main}. The mixture averages costs and risks of complete experiments. Inverting the average information matrix would give a different calculation.
+
+\paragraph{Computing the solution.}
+For a finite menu evaluate \eqref{eq:D} at a trial price, retaining a minimizing schedule and a block-supported eigenbasis. Compute the loss in \eqref{eq:line}. If it exceeds $L$, move the lower price up. Otherwise move the upper price down. At zero price a feasible plan ends the search. At $L=0$ use the final threshold directly, where all positive-$p_t$ links are split. For a bracket with losses on either side of $L$, mix as just described. The resulting work minus $F_e(\eta)-\eta L$ at either endpoint bounds suboptimality in exact arithmetic. This criterion handles jumps in the selected loss.
+
+\begin{corollary}[Finite approximation]\label{cor:net}
+If a finite subset of $\cA$ is an $\epsilon$-net in the sup norm, the extra optimal work from restricting the menu is at most $8\sigma^2 d^2T\epsilon/(ne)$.
+\end{corollary}
+\begin{proof}
+Moving by at most $\epsilon$ changes each diagonal entry by at most $2\epsilon$ and each off-diagonal by at most $\epsilon$. The operator norm change is at most $4\epsilon$. Eigenvalues move by at most this amount and their square roots by at most $2T\epsilon$ by Lemma~\ref{lem:price}. Both sums are at most $2d$. The bound follows by comparing squared sums, taking minima, then maxima over a common price interval.
+\end{proof}

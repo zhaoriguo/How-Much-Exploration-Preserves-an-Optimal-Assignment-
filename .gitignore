@@ -13,3 +13,9 @@
 
 # internal notes, kept local
 CHECKLIST_Gennaro.md
+
+# Manuscript and Python build products
+!PaperC_JMLR.pdf
+__pycache__/
+*.py[cod]
+.venv/

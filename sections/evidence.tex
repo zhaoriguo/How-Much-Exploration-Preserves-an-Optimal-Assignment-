@@ -1,0 +1,51 @@
+\section{Numerical checks and limits of the model}\label{sec:checks}
+We separate three questions. Does the implementation recover an independently solvable case? Does it still predict physical costs under a different permutation law? Do those costs have the same interpretation when messages are compressed? The last question is an external comparison, outside the linear experiment.
+
+\subsection{Computing and checking the frontier}
+Normalize $e=1$ and $\sigma^2=n$. For each setting in Table~\ref{tab:work} we evaluate 51 equally spaced caps from zero to the loss $L_0$ of a work-minimizing plan at price zero. All errors below refer to double precision.
+
+\begin{table}[htb]
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+Setting & $(T,k,d)$ & $L_0$ & $L=0$ & $L=L_0/2$ & $L=L_0$\\
+\midrule
+Homogeneous & $(5,3,7)$ & 12.509 & 65.975 & 45.960 & 33.860\\
+Heterogeneous & $(5,3,7)$ & 13.117 & 61.631 & 41.070 & 35.243\\
+Proposition~\ref{prop:mix} & $(4,1,2)$ & 1.000 & 4.124 & 4.062 & 4.000\\
+Five constants & $(4,1,2)$ & 0.948 & 4.000 & 3.322 & 2.752\\
+All 125 schedules & $(4,1,2)$ & 0.678 & 4.000 & 2.832 & 2.226\\
+\bottomrule
+\end{tabular}
+\caption{Minimum work at three caps. Each row uses its own $L_0$. The last two rows use the same five retention values but permit different schedules.}\label{tab:work}
+\end{table}
+
+The homogeneous case has $a_t=0.8$ and $p_t=0.2$. For the heterogeneous case we use
+\[
+ a=(0.82,0.66,0.91,0.76),\qquad p=(0.25,0.10,0.42,0.17).
+\]
+ The last two settings have $p_t=0.2$ and actions in $\{0,1/4,1/2,3/4,1\}$. Figure~\ref{fig:curves} compares schedules at the same cap.
+
+Allowing changes in retention lowers uncapped work by $19.1\%$ relative to the five constants. A finer search over 20,001 constants gives $2.75114$ at $a=0.7357$, consistent with the strict analytic separation in Proposition~\ref{prop:strict}. The largest absolute discrepancy between a feasible mixture and its supporting lower bound across the 255 caps was $2.94\times10^{-9}$.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=1.0\linewidth]{figures/frontiers.pdf}
+\caption{The work needed for unit squared error as the matching cap increases. Circles mark the selected price-zero plans. In panel (b), the larger menu attains its minimum at a smaller cap.}\label{fig:curves}
+\end{figure}
+
+\paragraph{Independent calculations.}
+Appendix~\ref{app:two} eliminates the two-round design variables directly. Across 252 combinations including $p=0$, $p=10^{-12}$ and $L=0$, the largest absolute work difference was $9.72\times10^{-11}$. For 144 returned branches with $T=4$ and $k\in\{1,2,3\}$ we enumerated all active redraws and all benchmark permutations separately. We computed squared displacements in worker coordinates and inverted the physical information matrix. The largest absolute error in work, excess movement or risk was $8.53\times10^{-14}$. These checks test normalization, the movable reference and the implementation of ties. They cannot establish a minimax lower bound.
+
+\subsection{Changing the assignment law}
+At each of the three caps in Table~\ref{tab:work}, we simulated 12,000 independent trajectories for each of two laws. The first uses uniform redraws and Gaussian contrast noise. The second uses uniform cyclic shifts on redraw and independent symmetric signs for noise. Both obey \eqref{eq:mean} and have identity contrast noise covariance. We used $\theta_j=(j-1)/d$ and a single reproducible random stream seeded at 241201. For the 30 combinations of law, setting and cap, the discrepancies in mean work, loss and squared error were at most 2.11 standard errors, using a numerical floor of $10^{-8}$ for a vanishing standard error. This is a descriptive check with shared design code.
+
+For a negative control we replaced a redraw by a swap of the first two active workers. This operation preserves the Gram matrix but violates \eqref{eq:mean} in the homogeneous example. At the middle cap, predicted work and loss are $45.960$ and $6.255$. Uniform redraws gave $45.961\pm0.084$ and $6.352\pm0.077$. The swap gave $45.036\pm0.080$ and $4.982\pm0.061$ (means and one standard error). Mean squared error stayed within $0.001$ of one under the swap. Predicting movement requires more than knowing how many redraws were attempted.
+
+\subsection{From movement to messages}
+A separate local experiment in Appendix~\ref{app:workers} assigns specialized classification jobs to six processes. With lossless delta coding and full retention, redrawing all jobs increased downlink payload by $18.4\%$ on Digits and $11.1\%$ on WDBC, with identical predictions. Under a fixed sparse packet size, the effect on held-out log loss changed sign across the two data sets. Quadratic movement distinguishes assignments that carry the same information. Predicting bytes or test performance also requires the codec and training dynamics.
+
+\section{Discussion}
+The central step is the compatibility of two optimizations. At a fixed price, a spectral design minimizes the relaxed quadratic cost. Rotating a whole suffix proves that its adjacent row pairings can be made optimal simultaneously. The argument uses a chain of interactions, balanced probes, observable reassignment and a scalar conditional mean on the contrast space. A rotation on a graph with cycles can change several boundary terms. A nonscalar conditional mean can make the direction of a contrast relevant to its cost. Neither case is covered here.
+
+The result concerns a finite horizon with expected budgets and unconstrained probe amplitudes. A hard cap on every realization could rule out the mixture in Proposition~\ref{prop:mix}. Peak amplitudes could prevent the concentration of information in a few time modes. Efficient global optimization for general continuous menus and a closed form for the pair minimum in \eqref{eq:threshold} in general dimension remain separate questions.

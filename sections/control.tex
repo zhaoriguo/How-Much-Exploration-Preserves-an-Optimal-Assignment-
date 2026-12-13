@@ -1,0 +1,128 @@
+\section{What determines the value of retention?}\label{sec:control}
+
+\subsection{An instance where one plan cannot attain the bound}
+The supporting-line argument gives an upper bound on the number of plans. The next example shows that the bound can be sharp. A fixed plan here means one deterministic schedule and one deterministic stack $X$ in assignment-following coordinates.
+
+\begin{proposition}[A necessary mixture within fixed plans]\label{prop:mix}
+Let $T=4$, $k=1$, $d=2$, $\sigma^2/(ne)=1$ and
+\[
+ a=(1/4,1/2,1/2),\qquad p=(1,1/2,1),\qquad L=1/2.
+\]
+With $D=1+\sqrt{17/16}$ the least work is $D^2-1/16$. No single fixed plan achieves this value.
+\end{proposition}
+\begin{proof}
+The price $\eta=1/8$ leaves only $b_3=3/16$ positive. The smallest and largest eigenvalues are $1$ and $23/16$. The remaining eigenvalue $\lambda=17/16$ has multiplicity two. Let $e_j$ denote time basis vectors, and set $u=(e_2+e_3)/\sqrt2$. The first eigenspace is spanned by $e_4$ and the next by $e_1,u$. A fixed plan attaining the price bound must satisfy $\tr(G^{-1})\le1$ by the diffuse-prior argument, even if its estimator is nonlinear. Equality in Lemma~\ref{lem:trace} requires
+\[
+ XX^\top=D e_4 e_4^\top+(D/\sqrt\lambda)vv^\top,\qquad
+ v=\alpha e_1+\beta u,\quad \alpha^2+\beta^2=1 .
+\]
+Indeed minimizing the compressed trace forces inclusion of $e_4$ and exclusion of the highest mode, and the equality formula then determines the two masses.
+
+On the link into round two, $q_2=0$ and $\eta>0$. Price equality requires $M_2=0$. For two opposite active rows and a zero reference, $M_t=|h_t|$ since exchanging the two active rows changes the sign and no pairing can give a larger absolute product. Thus $\alpha\beta=0$. Choosing $v=e_1$ gives loss zero. Choosing $v=u$ gives loss $D/(2\sqrt\lambda)$, entirely on the middle link. Both attain the price bound. The latter plan with probability $\sqrt\lambda/D$ and the former otherwise give loss $1/2$ and work $D^2-1/16$. Any optimal single plan would have to use the loss cap exactly since the supporting price is strictly positive. Neither choice does.
+\end{proof}
+The two losses are $0$ and approximately $0.98507$. The optimal mixture puts approximately $0.50758$ on the larger one and costs about $4.06155$. This obstruction concerns fixed plans. It does not imply that private random bits are indispensable if the policy can use randomness in the observations or assignments.
+
+\subsection{Two opposite rank regimes}
+Write $c=\sigma^2/(ne)$. The total rank available over time is $kT$, whereas $k$ directions can be measured in one round.
+
+\begin{proposition}[Retention and rank]\label{prop:regimes}
+Let $T\ge2$ and allow $a_t\in[0,\bar a]$.
+\begin{enumerate}
+\item If $k\ge d$ and $p_t=p$ is constant, $a_t=\bar a$ is optimal at every cap.
+\item If $kT=d$, the all-zero schedule gives $B^*(e,L)=cd^2$ for arbitrary $p_t$ and $L$. Every fixed schedule with a nonzero retention has strictly higher minimum work.
+\item For any $kT\ge d$, if all $p_t>0$ and $L=0$, zero retention is optimal. Prescribing $a_t=a$ instead costs
+\[
+ c\left(\min(d,k)+(d-k)_+\sqrt{1+a^2}\right)^2 .
+\]
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For the first claim, $D_\eta(a)=d\sqrt{\lambda_{\min}(K_\eta(a))}$. The backward elimination argument in Appendix~\ref{app:pivots} shows that the constant maximal schedule minimizes this eigenvalue at every price.
+
+For the second, write $K_\eta=Z^\top Z+\diag(a_2^2-b_2^2,\ldots,a_T^2-b_T^2,0)$ where $Z$ is unit lower bidiagonal with subdiagonal $-b_t$. Hence $\det K_\eta\ge1$. The arithmetic-geometric mean inequality gives $D_\eta=k\tr\sqrt{K_\eta}\ge kT$. Equality requires every eigenvalue to be one and hence $K_\eta=I$, which forces zero retention. Applying this at price zero proves strictness for every other fixed schedule. Zero retention attains the bound with disjoint time supports.
+
+For the last claim all couplings vanish at the final threshold. The minimum for the box is then attained at zero retention. For a prescribed constant $a$ the diagonal gives $k$ eigenvalues equal to one and $k(T-1)$ equal to $1+a^2$. Substitution gives the stated cost.
+\end{proof}
+At $kT=d$, each time direction is needed. Retaining a probe creates work when the next direction changes. With $k\ge d$, repeated use of one low-cost time mode can serve every coordinate. The next example gives a strict separation between varying and constant retention in the intermediate regime.
+
+\begin{proposition}[A strict gain over every constant]\label{prop:strict}
+Take $T=4$, $k=1$, $d=2$, $p_t=1/5$, $c=1$ and no loss cap. The schedule $(1,0,1)$ costs $2(15-\sqrt{89})/5$ at optimum. Every constant schedule $a\in[0,1]$ costs at least $(3+\sqrt{21})^2/25$, which is strictly larger.
+\end{proposition}
+\begin{proof}
+At price zero the varying schedule splits the matrix into two identical blocks with diagonal $(2,1)$ and off-diagonal $-4/5$. Their lower eigenvalues are $(15-\sqrt{89})/10$, giving the stated cost. For constant retention complete squares in the scalar quadratic form to get
+\[
+ x^\top K_0 x=(1-q^2)\nn{x}^2+
+ \sum_{t=1}^4(qx_t-a x_{t-1})^2,\qquad x_0=0 .
+\]
+Thus $\nu_1\ge9/25$. Delete row and column three. The remaining principal submatrix has least eigenvalue $\min(1,1+a^2-4a/5)\ge21/25$. Interlacing gives $\nu_2\ge21/25$. The lower bound now follows from \eqref{eq:work} at zero price for the uncapped problem.
+\end{proof}
+The split permits a change of parameter direction between two pairs of measurements. The comparison does not require that $(1,0,1)$ be globally optimal among continuously varying schedules.
+
+\subsection{When more rounds cannot compensate for reassignment}\label{sec:barrier}
+Suppose $a_t\le\bar a$ and $p_t\ge p_0$. Put $q=1-p_0$ and
+\[
+ \gamma=1-q^2+(q-\bar a)_+^2 .
+\]
+Either a positive redraw floor or a retention ceiling below one gives $\gamma>0$. The next result isolates the dependence on the horizon. It also addresses the possibility that a lower bound for an unbounded parameter space is driven only by extreme parameters.
+
+\begin{corollary}[A fixed-budget obstruction]\label{cor:barrier}
+For all $T$ and $L$, $\cR(B,L)\ge\sigma^2 d^2\gamma/(nB)$. When $k\ge d$, with no loss cap and all controls in the indicated intervals available, the coefficient $\gamma$ is sharp as $T\to\infty$. For $\gamma>0$, if both risk and budget requirements are restricted to the ball $\nn{\theta}\le R_0$ of positive radius, the worst-case risk is still at least
+\[
+ \min\{R_0^2/4,\ \sigma^2d^2\gamma/(16nB)\}.
+\]
+No sequence of such policies is consistent in probability at every point of this ball as $T$ increases with $B$ fixed.
+\end{corollary}
+\begin{proof}
+Along a path let $S=\sum_t r_t^2$ and $A=\sum_t a_t^2r_{t-1}^2\le\bar a^2 S$. By \eqref{eq:conditional} and Cauchy--Schwarz, expected work is at least
+$\E(S+A-2q\sqrt{SA})\ge\gamma\E S$. The last inequality minimizes over $\sqrt{A/S}\in[0,\bar a]$ when $S>0$. Hence $\E\tr G\le B/\gamma$ for positive $\gamma$. Apply $\tr((G+\delta I)^{-1})\ge d^2/(\tr G+d\delta)$ in the prior argument and let $\delta\downarrow0$. For sharpness choose $a_t=\min(q,\bar a)$, $p_t=p_0$, and repeat the assigned state with covariance $r^2 I_d/d$, where $r^2=B/[1+(T-1)\gamma]$. Least squares gives worst-case risk $\sigma^2d^2[\gamma+(1-\gamma)/T]/(nB)$. This also covers $\gamma=0$.
+
+For the ball, take the Gaussian submodel and parameters $s v$ for $v\in\{-1,1\}^d$, where $s=\min(R_0/\sqrt d,(\sigma/2)\sqrt{d\gamma/(nB)})$. Write $P_v$ for the record law and $v^{(j)}$ for a single bit flip. The sequential Gaussian likelihood gives
+\[
+ {\rm KL}(P_v\Vert P_{v^{(j)}})=2s^2 n\,\E_{sv}G_{jj}/\sigma^2 .
+\]
+By Pinsker's inequality and concavity of the square root,
+\[
+ \frac{1}{2^d d}\sum_{v,j}\nn{P_v-P_{v^{(j)}}}_{\rm TV}
+ \le s\sqrt{nB/(d\gamma\sigma^2)}\le1/2.
+\]
+Here total variation is the supremum of absolute differences of event probabilities. The two error probabilities in each paired sign test sum to at least one minus total variation. The mean fraction of wrong signs is therefore at least $1/4$, and a wrong sign costs at least $s^2$. The finite cube is independent of $T$. Consistency at all its vertices would force the mean sign error to vanish.
+\end{proof}
+
+\subsection{If fresh information is required in every round}\label{sec:fresh}
+A team that must answer after each round cannot always postpone estimation. Consider the stronger pathwise requirement
+\[
+ \Sigma_t=U_t^\top U_t/n\succeq h I_d\quad\text{for all }t,\qquad h>0 .
+\]
+This is a design requirement independent of a terminal estimator. It is infeasible if $k<d$. Put $R^2=dh$. For $k\ge d$ it gives a sharp distinction between a single estimate and sustained coverage.
+
+\begin{theorem}[Cost of fresh information]\label{thm:fresh}
+Let $T\ge2$, $k\ge d$, $p_t=p>0$, $q=1-p$, and $a_t=a$ be fixed. The least expected work without a matching cap is
+\begin{equation}\label{eq:keep}
+ B_{\rm fresh}=R^2\{1+(T-1)[(a-q)^2+1-q^2]\}.
+\end{equation}
+Every policy satisfying the floor incurs expected excess movement at least $2p(T-1)R^2/k$, even for adaptive retention. For $k=d$ define $L_+=2p(T-1)R^2$, $L_-=L_+/d$. The cap is feasible exactly when $L\ge L_-$. For such $L$ the minimum work is
+\begin{equation}\label{eq:simplex}
+ B_{\rm fresh}+\frac{aq}{p}\pos{L_+-L}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Bound $2h_t\le r_{t-1}^2+r_t^2$ in \eqref{eq:conditional}. After summing, the first, interior and last coefficients of $r_t^2$ are $1+a^2-aq$, $1+a^2-2aq$ and $1-aq$. All are nonnegative. Substituting $r_t^2\ge R^2$ proves \eqref{eq:keep}. Start with any state of covariance $hI_d$ and always propose the current state to attain equality.
+
+For the loss lower bound, let $U,V$ be consecutive arrays before the new permutation, with the zero row deleted. Take a thin singular value decomposition $UV^\top/n=A S B^\top$ on the positive singular values. The columns of both factors lie in $\one^\perp\subset\R^\ell$, so every row norm is at most $\sqrt{1-1/\ell}$. Consequently
+\[
+ \one\one^\top/\ell+AB^\top/k
+\]
+is doubly stochastic. Its inner product with $UV^\top/n$ is $\tr S/k$. By convex decomposition into permutations this lower bounds $M_t$, even when the reference stays fixed. Polar decompositions of $U,V$ identify the positive singular values with those of $\Sigma_{t-1}^{1/2}\Sigma_t^{1/2}$. All $d$ are at least $h$, giving $M_t\ge R^2/k$. Sum \eqref{eq:conditional} to obtain the obstruction.
+
+For any feasible cap, $L\ge2p\sum_{t=2}^T\E h_t$. The diagonal terms in total work are at least $[T+(T-1)a^2]R^2$. Combining the resulting lower bound with \eqref{eq:keep} yields \eqref{eq:simplex} as a lower bound. When $k=d$, take a centered regular simplex with active Gram matrix $nh(I_\ell-\one\one^\top/\ell)$. Proposing the current array gives $M_t=h_t=R^2$. Alternatively, negate the array and permute the active rows without fixed points. Every active pairing then attains its maximum possible inner product $nh/\ell$, so $M_t=h_t=h$ even with a movable reference in the benchmark. Both operations preserve the simplex after assignment. For $d>1$ use the first operation with probability $(\min(L,L_+)-L_-)/(L_+-L_-)$ and the second otherwise. For $d=1$ the two endpoints coincide. This attains the bound.
+\end{proof}
+
+Thus the best fixed consensus strength $1-a$ for uncapped fresh coverage is $p$. The cumulative cap must grow at least linearly in $T$ for a fixed team, positive redraw rate and fixed floor. This impossibility does not extend to terminal estimation. Even zero excess movement permits a finite terminal risk when $kT\ge d$. 
+\paragraph{Extra workers.}
+For $k>d$ the same work formula \eqref{eq:simplex} remains exact on $L\ge 2p(T-1)h$. Indeed, use the same $d+1$ nonzero rows with the Gram matrix scaled by the actual $n$ and pad with zeros. Each nonzero row in a reflected transition already receives its largest possible inner product, so the extra zeros cannot improve the matching.
+
+Below that range a pair of clouds determines feasibility. Let $\mathcal X$ consist of the allowed states above the covariance floor. For $U,V\in\mathcal X$ let $f(U,V)$ be their maximum normalized pairing with the reference fixed and $g(U,V)$ the maximum allowing all permutations. Then the least feasible cap is
+\begin{equation}\label{eq:threshold}
+ 2(T-1)\min_{U,V\in\mathcal X}\{g(U,V)-qf(U,V)\}.
+\end{equation}
+For each proposal $M_t=g$ and $h_t\le f$, giving the lower bound. A minimum exists since $g-qf\ge pg$ and the singular-value argument above gives $g\ge\sqrt h\,\max(\nn U_n,\nn V_n)/k$. For the latter inequality use that each covariance square root has least singular value at least $\sqrt h$, and the nuclear norm dominates the Frobenius norm. Thus sublevel sets are bounded and closed. Alternate a minimizing pair, matching active rows optimally before each redraw. Both maxima are symmetric and invariant under active reordering, giving equality. This reduction concerns the threshold alone. It does not identify least work at every intermediate cap.

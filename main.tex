@@ -1,61 +1,40 @@
-% Artificial Intelligence (Elsevier) submission, elsarticle class, numbered references (elsarticle-num).
-% Scope: core results -- verification ceiling, recursion (rate and W-infinity), diversity, aggregation,
-% self-modelling under a budget, drift separation, inexact implementation; experiments X1-X4, X7, X10-X13;
-% real-system case studies R1-R5 (sec:cases, app:cases; scripts in ../case_studies).
-% Proofs, notation and experiment details are appendices of this document.
-% Split-off blocks (composition, safety, specialisation, consensus) live in ../_work/split (see its README);
-% the full IEEE version with every block is commit bf0d28c.
-\documentclass[preprint,12pt]{elsarticle}
-\input{preamble}
-\journal{Artificial Intelligence}
-
+\documentclass[twoside,11pt]{article}
+\usepackage[preprint,abbrvbib]{jmlr2e}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,tgtermes,microtype}
+\input{metadata}
+\firstpageno{1}
+\setlength{\emergencystretch}{2em}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\nn}[1]{\lVert #1\rVert}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\half}{\tfrac{1}{2}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
 \begin{document}
-\begin{frontmatter}
-\title{Depth Buys Rate, Not the Ceiling: An Optimal-Transport Theory of Recursive Self-Improvement under Imperfect Verification}
-
-\author[xmut]{Zhaori Guo\corref{cor1}}
-\ead{zhaoriguo@xmut.edu.cn}
-\author[ga]{Gennaro Auricchio}
-\cortext[cor1]{Corresponding author.}
-\address[xmut]{Department of Artificial Intelligence, Xiamen University of Technology, Xiamen, China}
-\address[ga]{\todo{Affiliation of Gennaro Auricchio; confirm author list and order.}}
-
+\title{Minimax Experimental Design with Worker Reassignment}
+\editor{}
+\maketitle
 \begin{abstract}
-\input{sec/abstract}
+A team makes linear measurements over several rounds. Reassigning those measurements among workers preserves their information but changes the cost of updating local states. We find the exact finite-horizon minimax squared error under two expected budgets, one for quadratic updates and one for excess movement relative to optimal matching. Assignments are observed after each proposal and contract balanced contrasts by a known factor in conditional expectation. The statistician may adapt both probes and state retention to past observations. For a fixed loss price, the design reduces to the lowest eigenvalues of a tridiagonal matrix whose adjacent couplings vanish at explicit thresholds. The main step proves that an optimal spectral design also realizes the optimal row matchings on every transition. At most two plans chosen before observing responses attain the bound for conditionally centered noise with bounded covariance. A four-round example requires mixing within this class of plans. At fixed total work, a positive redraw floor prevents consistency even on a fixed parameter ball. The best retention policy depends on whether the team must maintain information throughout the experiment or only at its end.
 \end{abstract}
-
-\begin{keyword}
-Recursive self-improvement \sep optimal transport \sep Wasserstein gradient flows \sep JKO scheme \sep $\infty$-Wasserstein distance \sep imperfect verification \sep multi-agent systems
-\end{keyword}
-\end{frontmatter}
-
-\input{sec/intro}
-\input{sec/setup}
-\input{sec/ceiling}
-\input{sec/recursion}
-\input{sec/diversity}
-\input{sec/budget}
-\input{sec/aggregation}
-\input{sec/drift}
-\input{sec/implementation}
-\input{sec/numerics}
-\input{sec/casestudies}
-\input{sec/related}
-\input{sec/discussion}
-
+\begin{keywords}
+experimental design, linear regression, minimax estimation, sequential decisions, optimal transport
+\end{keywords}
+\input{sections/introduction}
+\input{sections/model}
+\input{sections/frontier}
+\input{sections/control}
+\input{sections/evidence}
+\declarations
 \appendix
-\input{app/notation}
-\input{app/proofs_ceiling}
-\input{app/proofs_recursion}
-\input{app/proofs_diversity}
-\input{app/proofs_budget}
-\input{app/proofs_aggregation}
-\input{app/proofs_drift}
-\input{app/proofs_implementation}
-\input{app/experiments}
-\input{app/casestudies}
-
-\bibliographystyle{elsarticle-num}
+\input{sections/appendix}
 \bibliography{references}
-
 \end{document}

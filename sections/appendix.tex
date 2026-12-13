@@ -1,0 +1,54 @@
+\section{Maximal retention when one round can span the parameter}\label{app:pivots}
+We complete the first part of Proposition~\ref{prop:regimes}. If $\bar a=0$ there is nothing to show. For $\bar a>0$ set $\rho=[q-\eta p/\bar a]_+$. Every coupling satisfies $b_t\le a_t\rho$. Let $\lambda$ be the smallest eigenvalue for constant $\bar a$. For $\rho=0$ all schedules have smallest eigenvalue one. Suppose $\rho>0$. By completing squares for the constant schedule,
+\[
+ x^\top K_\eta(\bar a)x=(1-\rho^2)\nn{x}^2+
+ \sum_{t=1}^T(\rho x_t-\bar a x_{t-1})^2,\qquad x_0=0 .
+\]
+It follows that $1-\lambda\le\rho^2$. Every proper trailing principal block of $K_\eta(\bar a)-\lambda I$ is positive definite. Otherwise a null vector extended by zeros would have zero quadratic form in a positive semidefinite matrix and hence be a null vector. The nonzero adjacent couplings would force its entries successively to vanish. Backward elimination therefore gives pivots
+\[
+ c_T=1-\lambda,\qquad c_{t-1}=1-\lambda+\bar a^2(1-\rho^2/c_t)
+\]
+with $c_t>0$ for $t\ge2$ and $c_1=0$. Induction gives $c_t\le\rho^2$.
+
+For an arbitrary schedule replace $x_t$ by $r_t=|x_t|$ and $b_t$ by $a_t\rho$ to obtain a lower bound on its quadratic form. After subtracting $\lambda\sum_t r_t^2$, eliminate backwards using
+\[
+ c_t r_t^2-2a_t\rho r_{t-1}r_t+a_t^2r_{t-1}^2
+ \ge a_t^2(1-\rho^2/c_t)r_{t-1}^2
+ \ge\bar a^2(1-\rho^2/c_t)r_{t-1}^2 .
+\]
+This leaves $c_1 r_1^2=0$, proving that no other schedule has a smaller bottom eigenvalue.
+
+\section{Two rounds by direct elimination}\label{app:two}
+Set $T=2$, $k=1$, $d=2$, $c=1$. Denote the diagonal of $XX^\top$ by $x,y$ and the absolute off-diagonal by $u$. Choose the positive sign since this weakly reduces both bills. For two active workers $M_2=u$. The trace constraint is equivalent to $x,y>1$ and
+$(x-1)(y-1)\ge1+u^2$. With $b=1+a^2$, work is $bx+y-2aqu$ and excess movement is $2pu$. At fixed $u$ minimize the diagonal contribution by taking $b(x-1)=y-1$ and saturating the product inequality. This gives
+\[
+ w(u)=b+1+2\sqrt{b(1+u^2)}-2aqu,\qquad
+ u_*=\min\left\{\frac{L}{2p},\frac{aq}{\sqrt{b-a^2q^2}}\right\}.
+\]
+Interpret the first term as infinity for $p=0$. Differentiation gives the minimizer and convexity. In particular the constrained value is convex in $L$, so mixtures of fixed plans each meeting the risk target cannot improve it. The calculation uses no temporal eigendecomposition. The general lower bound in Theorem~\ref{thm:main} additionally covers adaptive experiments.
+
+\section{Local classification experiment}\label{app:workers}
+The role of this experiment is to test how far a movement comparison transfers to actual payloads. The workers run multinomial logistic regression with their own class mixtures. They do not implement the balanced linear probes of Section~\ref{sec:model}. There is no reference process.
+
+\paragraph{Protocol.}
+We use the scikit-learn versions of Digits and Wisconsin Diagnostic Breast Cancer (WDBC) \citep{digits,wdbc}. Each data set has 24 stratified 70/30 splits, with seeds starting at 21000 and 22000 respectively. We standardize using training statistics, clip features to $[-5,5]$ and append an intercept. Each of six jobs draws a fixed class distribution consisting of a quarter uniform mass and three quarters of a symmetric Dirichlet draw with component parameter $0.3$. Each of 16 rounds has three stochastic gradient steps per job on batches of 32 sampled with replacement according to those class weights, uniformly within class. The step size is $0.12$ on Digits and $0.04$ on WDBC. Each gradient includes $0.002$ times the parameter vector. Test log loss is averaged within class, weighted by the job's class mixture and averaged across jobs at the last round.
+
+Workers return targets rounded to multiples of $2^{-14}$. The coordinator assigns targets to workers using either unchanged roles, a redraw with probability $0.5$ or $1$, minimum squared update, or a codec-dependent assignment. The last minimizes encoded bytes in full mode and squared truncation error in sparse mode. Every policy uses the same data splits, batches and role distributions. We cross five policies, three retention levels $0,0.5,1$, two codecs, 24 splits and two data sets for 1,440 runs. Seeds pair the policies. Standard errors of differences use the 24 paired differences, which measure split and job variation on these data sets.
+
+\paragraph{Packets and results.}
+The initial cache is zero. We transmit a two-byte header and an update relative to the retained cache mixed with the rounded cache mean. When $a\ne1$, we charge a 32-bit mean per coordinate to each worker. Full packets use zlib level six on 32-bit signed integer deltas. Sparse packets retain the largest $\lfloor m/8\rfloor$ absolute deltas for a model with $m$ coordinates, using 16-bit indices and 32-bit values. This is one implementation of sparse communication \citep{sbc}. The six local processes report packet lengths and checksums. All 138,240 downlink packets were checked. We exclude setup, uploads, pipe framing and acknowledgments. These are payload measurements with pre-positioned data.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Full-mode bytes} & Sparse bytes & Sparse log loss\\
+Data & Unchanged & Change (SE) & Either policy & Change (SE)\\
+\midrule
+Digits & $113382$ & $20864\ (245)$ & $46848$ & $+0.0129\ (0.0031)$\\
+WDBC & $14311$ & $1582\ (50)$ & $4224$ & $-0.0360\ (0.0016)$\\
+\bottomrule
+\end{tabular}
+\caption{Full retention. Changes are complete redraw minus unchanged roles. SE denotes a paired standard error. The last column is the change in sparse-mode log loss.}\label{tab:packets}
+\end{table}
+Full packets reconstruct every target. With the paired batches this leaves predictions identical across policies by induction over rounds. The sparse reconstruction changes the next iterate. Table~\ref{tab:packets} reports the resulting contrast. In particular, worsening the tracking of a local target does not imply worse generalization. The accompanying files include all policies, costs, accuracies and round-level observations.
