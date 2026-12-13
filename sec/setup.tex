@@ -1,0 +1,28 @@
+\section{Setting}\label{sec:setup}
+
+\paragraph{Populations and objectives.}
+Each agent configuration (prompt, code, workflow, adapter weights) is represented by a behaviour embedding in a closed convex set $\mathcal X\subseteq\R^d$, for instance its performance on $d$ probe-task clusters. The state of the system at round $t$ is $\mu_t\in\Pc(\mathcal X)$: the empirical measure $\frac1n\sum_{i}\delta_{x_t^i}$ of a population of $n$ agents, or a distribution over candidate versions of one agent. The true objective (smaller is better) is a functional $F:\Pc\to(-\infty,\infty]$; the main example is the potential energy $F(\mu)=\int V\,d\mu$ with $V(x)=\E_{z\sim\nu}\ell(x,z)$ the expected loss under the task distribution $\nu$. Interaction and entropy terms are allowed in \cref{thm:ceiling,thm:aggregation}(a). Convexity of functionals is along generalised geodesics~\cite[Def.~9.2.4]{ambrosio2008gradient}.
+
+\paragraph{Imperfect verification.}
+The system never observes $F$. At round $t$ it observes the self-evaluation $\hF_t=F+E_t$ with $E_t(\mu)=\int e_t\,d\mu$, and we measure the evaluator's imperfection by
+\begin{equation}\label{eq:gap}
+\delta:=\sup_t\Lip(e_t),
+\end{equation}
+so that $\abs{E_t(\mu)-E_t(\mu')}\le\delta\,W_1(\mu,\mu')$ for all $\mu,\mu'$.
+The evaluator therefore distinguishes two populations only up to resolution $\delta$ in the Kantorovich--Rubinstein dual sense; this is our geometric definition of the generation--verification gap. A deterministic $e_t$ models a persistent bias, a random field models noise. Some results also use $\beta$, the Lipschitz constant of $\nabla e_t$.
+
+\paragraph{A round of self-improvement.}
+An improver with parameters $\theta=(c,\tau,r,w)$ (transport cost, step, budget, aggregation weights) performs
+\begin{align*}
+\text{(P) propose:}&\quad \nu_j\in\argmin_{\nu}\ \hF^{(j)}_t(\nu)+\tfrac1\tau\,\mathcal T_c(\mu_t,\nu),\qquad j=1,\dots,m,\\
+\text{(A) aggregate:}&\quad \mu_{t+1/2}=\text{barycentre of }\nu_1,\dots,\nu_m\text{ based at }\mu_t\text{ with weights }w,\\
+\text{(S) bound:}&\quad \mu_{t+1}\text{ with }\Winf(\mu_{t+1},\mu_t)\le r,\\
+\text{(M) meta-improve:}&\quad \theta\text{ is updated from the observed trajectory},
+\end{align*}
+and each agent then moves along an optimal coupling of $\mu_t$ and $\mu_{t+1}$. Here $\mathcal T_c$ is the optimal transport cost; $c(x,y)=\frac12|x-y|_A^2$ gives the $W_{2,A}$-JKO step, and the indicator cost $c=\iota_{\{|x-y|\le r\}}$ (formally $\tau=\infty$) gives the \emph{$W_\infty$-JKO step}. \emph{Recursion} means that (M) improves the improver with the same mechanism; in this paper the improved component is the metric $A$, learned as a self-model of the curvature of $\hF$.
+
+For potential objectives the proposal step acts agent by agent: if $y\mapsto\Phi(y)+\frac1{2\tau}|y-x|_A^2$ has a unique minimiser $P(x)$, then $P_\#\mu$ minimises $\int\Phi\,d\nu+\frac1{2\tau}W_{2,A}^2(\mu,\nu)$ and $(\id,P)_\#\mu$ is an optimal coupling (\cref{lem:agentwise}). Each agent thus makes its own proximal step, and the resulting individual modifications form an optimal transport plan.
+
+\begin{definition}[Oracle model]\label{def:oracle}
+A \emph{process} is any (possibly randomised, possibly multi-level) procedure that outputs $\mu_T$ after $T$ rounds and accesses the objective only through values or Wasserstein gradients of $\hF_t$. All lower bounds below hold uniformly over processes; in particular they hold for every recursion depth and for any number of agents that share the evaluator.
+\end{definition}

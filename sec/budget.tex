@@ -1,0 +1,151 @@
+\section{Self-modelling under a modification budget}\label{sec:budget}
+
+\Cref{thm:diversity} explores with Gaussian noise, whose displacement is unbounded, and its minimal temperature vanishes as $n\to\infty$: a large population lets every individual exploration move be small. Under the per-round budget $r$ of \cref{thm:winf} neither holds. Exploration must fit inside the budget, and a population grown from a seed $x_s$ has, after $T$ rounds, all its positions in the ball of radius $Tr$ around $x_s$, so that
+\[
+\tr\Sh_T\le\frac1n\sum_i|x^i_T-x_s|^2\le T^2r^2
+\]
+whatever the agents do. Diversity thereby becomes a hard identifiability constraint. By \cref{prop:exact-rate} below, a self-model built from the queries of round $T$ has error at least of order $\sxi\sqrt{\tr\Sh_T^{-1}/n}\ge\sxi d/(\sqrt n\,Tr)$, so it cannot meet the premise $\nrm{A-H}\le\lambda/4$ of \cref{thm:winf}(iv) before $nT^2\gtrsim d^2\sxi^2/(\lambda^2r^2)$, however the agents explore; pooling all rounds only replaces $T^2$ by $Q_T\approx T^3/3$. This section makes the constraint exact: it gives the minimal population for one round of exploration (\cref{thm:budget}) and the minimal number of rounds when the self-model pools its whole history (\cref{thm:min-rounds}).
+
+Throughout, \cref{ass:quad} holds and the self-model uses the gradient queries of \cref{sec:diversity}. Lower bounds take Gaussian noise $\xi_i\sim\N(0,\sxi^2I)$ and are proved on instances with $e\equiv0$, which belong to every class considered. We write
+\[
+\Upsilon:=\frac{d\,\sxi}{\lambda r\sqrt n},\qquad Q_T:=\sum_{j=1}^Tj^2=\frac{T(T+1)(2T+1)}6 .
+\]
+Lower bounds concern \emph{query-only} strategies: the position of every agent in every round may be any measurable function of the earlier query outcomes and of randomisation independent of the noise, and the self-model may be any function of the whole record. This class contains every non-adaptive exploration design and every adaptive one. It excludes trajectories driven by exact gradients of $\hf$, which would reveal $H$ through the positions themselves. Proofs are in \cref{app:budget}; experiments X11--X13 are described in \cref{app:experiments}.
+
+\paragraph{Collapse and bounded exploration.}
+
+\begin{lemma}[Collapse is faster under a budget]\label{lem:collapse-winf}
+Let \cref{ass:quad} hold with $\lA>0$ and $\tau\le1/\LA$, and inject no exploration noise.
+\begin{enumerate}
+\item[\textup{(a)}] Under the exact step $E$, every agent reaches $\xh$ within $\lceil\sqrt{\kE}D_0/r\rceil+1$ rounds and stays there, so $\Sh_t=0$ from then on.
+\item[\textup{(b)}] Under the model step $M_{A,\tau,r}$, let $\varphi_{\rm free}:=\frac{\lE}2\big(\frac{r\lmin(A)}{\tau\LE}\big)^2$. There is a finite $t_1$ with $\max_i\varphi(x^i_{t_1})\le\varphi_{\rm free}$; for $t\ge t_1$ the budget is inactive and
+\[
+\tr\Sh_t\le\kappa(A)\,(1-1/\kt)^{2(t-t_1)}\,\tr\Sh_{t_1}.
+\]
+\end{enumerate}
+\end{lemma}
+
+The budget accelerates collapse. Exact budgeted steps merge the whole population into one point in finite time, and model steps shrink its spread at the rate $(1-1/\kt)^2$, which is \emph{faster} the better the learned metric ($\kt\to1$). The late-failure statement of \cref{thm:diversity}(c) therefore holds with $q$ replaced by $1-1/\kt$ and $t$ by $t-t_1$, and a population grown from one seed by deterministic steps never identifies $H$.
+
+Gaussian exploration violates the budget. We therefore explore with bounded noise: each agent makes a model step of radius $r-s$ and then a uniform random move in the ball of radius $s\le r$,
+\begin{equation}\label{eq:explore-winf}
+x^i_{t+1}=M_{A,\tau,r-s}(x^i_t)+s\,\zeta^i_t,\qquad\zeta^i_t\stackrel{\rm iid}{\sim}\mathrm{Unif}(B_d),
+\end{equation}
+where $B_d$ is the Euclidean unit ball. Every agent then moves at most $r$ per round.
+
+\begin{lemma}[Bounded exploration keeps identifiability]\label{lem:explore-winf}
+Under \eqref{eq:explore-winf} with i.i.d.\ initial agents and $n$ even, let $t\ge1$ and $u\ge0$. If $n\ge73728\,(d+2)\tr\Cov(x^1_t)/s^2+2304\,u^2$, then with probability at least $1-e^{-u^2/2}$,
+\[
+\lmin(\Sh_t)\ge\frac{s^2}{9216\,(d+2)} .
+\]
+\end{lemma}
+
+Uniform noise spends the displacement budget $s$ evenly: every direction receives variance $s^2/(d+2)$. This is the same order as Gaussian exploration with the same maximal displacement. The constant comes from a small-ball argument and is not optimised; X11 measures $\lmin(\Sh_t)(d+2)/s^2\ge0.21$.
+
+\paragraph{The right measure of diversity.}
+\Cref{thm:diversity}(a)(b) bracket the error between $\sxi/\sqrt{n\lmin(\Sh)}$ and $\sxi\sqrt d/\sqrt{n\lmin(\Sh)}$. The next result closes this gap for every design. Let $\Sh=U\mathrm{diag}(\varsigma_1,\dots,\varsigma_d)U^\top$ with $0<\varsigma_1\le\dots\le\varsigma_d$, let $R:=U^\top\hH_{\rm raw}U$, and define the \emph{symmetric Gauss--Markov estimator} $\hH_{\rm GM}:=UWU^\top$ with
+\[
+W_{kl}:=\frac{\varsigma_lR_{kl}+\varsigma_kR_{lk}}{\varsigma_k+\varsigma_l},
+\]
+which weights the two noisy observations $R_{kl},R_{lk}$ of $(U^\top HU)_{kl}$ by their inverse variances.
+
+\begin{proposition}[Exact rate for any design]\label{prop:exact-rate}
+Let the design be fixed with $\Sh\succ0$, let the noise be $\N(0,\sxi^2I)$, and let $\nabla e$ be affine with $\tilde H:=\nabla^2\hf$.
+\begin{enumerate}
+\item[\textup{(a)}] \textup{Upper bound.} $\E\nrm{\hH_{\rm GM}-\tilde H}\le4\sxi\sqrt{\tr\Sh^{-1}/n}+14.5\,\sxi\sqrt{\ln d/(n\varsigma_1)}$, and $\E\nrm{\hH_{\rm GM}-\tilde H}\le C\sxi\sqrt{\tr\Sh^{-1}/n}$ for a universal constant $C$. With probability at least $1-\eta$ the error exceeds its mean by at most $\sxi\sqrt{2\ln(1/\eta)/(n\varsigma_1)}$.
+\item[\textup{(b)}] \textup{Lower bound.} Let $a>0$ and $L\ge\lambda+32a$. If $n<\sxi^2\tr\Sh^{-1}/(16a^2)$, every estimator has $\P_H(\nrm{\hH-H}>a)\ge1/8$ for some $H$ in the class. Hence $\inf_{\hH}\sup_H\E\nrm{\hH-H}\ge\frac{\sxi}{32}\sqrt{\tr\Sh^{-1}/n}$ when $L\ge\lambda+8\sxi\sqrt{\tr\Sh^{-1}/n}$.
+\item[\textup{(c)}] \textup{Least squares is suboptimal.} The symmetrised least-squares estimator of \cref{sec:diversity} has $\E\nrm{\hH-\tilde H}\ge\sxi\sqrt{d/(12n\varsigma_1)}$, which exceeds the rate in (a) by the factor $\sqrt{d/(\varsigma_1\tr\Sh^{-1})}\in[1,\sqrt d]$.
+\item[\textup{(d)}] \textup{Fano bound, trace form.} Let $d\ge2$ and $L\ge\lambda+4\sqrt{\mathrm e}\,a$. If $n\tr\Sh<d(d+1)\sxi^2/(32\mathrm e\,a^2)$, every estimator has $\P_H(\nrm{\hH-H}\ge a)\ge1/4$ for some $H$ in the class. This bound also holds when $\Sh$ is singular.
+\end{enumerate}
+\end{proposition}
+
+The minimax rate of self-modelling is therefore $\sxi\sqrt{\tr\Sh^{-1}/n}$, up to universal constants. The relevant measure of diversity is the A-optimality criterion $\tr\Sh^{-1}$ of experimental design~\cite{pukelsheim2006optimal}, not the E-criterion $\lmin(\Sh)$: one under-explored direction \emph{adds} $1/\varsigma_1$ to the risk instead of multiplying it by $d$. The symmetrised least-squares estimator does not have this property. Under the single-seed constraint $\tr\Sh_T\le T^2r^2$, Cauchy--Schwarz gives $\tr\Sh_T^{-1}\ge d^2/(T^2r^2)$, with equality iff $\Sh_T$ is isotropic. Isotropic exploration, such as uniform noise in a ball, is thus A-optimal, and the rate is then $\sxi d/(Tr\sqrt n)$.
+
+\paragraph{Adaptive designs.}
+A recursive improver queries at its own iterates, which depend on everything it has observed. The following bounds hold for every query-only protocol: $N_{\rm q}$ queries at $x_{\rm ref}+y_i$, where $y_i$ is a measurable function of $q_1,\dots,q_{i-1}$ and of independent randomisation, and $\hH$ is any function of the whole record.
+
+\begin{proposition}[Adaptivity does not change the rate]\label{prop:adaptive}
+Let $e\equiv0$ and $\xi_i\sim\N(0,\sxi^2I)$.
+\begin{enumerate}
+\item[\textup{(a)}] \textup{Energy budget, probability.} Let $d\ge2$ and $L\ge\lambda+32a$. If $\sum_i|y_i|^2\le\mathcal E$ almost surely and $\mathcal E\le d^2\sxi^2/(16a^2)$, then $\P_H(\nrm{\hH-H}>a)\ge1/8$ for some $H$ in the class.
+\item[\textup{(b)}] \textup{Energy budget, mean square.} If $\sup_H\E_H\sum_i|y_i|^2\le\mathcal E$, then
+\[
+\sup_H\E_H\nrm{\hH-H}^2\ge\frac{d(d+1)\sxi^2}{2\mathcal E}\cdot\frac1{1+\varepsilon_{\rm vT}},\qquad\varepsilon_{\rm vT}:=\frac{2\pi^2d^2(d+1)\sxi^2}{\mathcal E\,(L-\lambda)^2}.
+\]
+\item[\textup{(c)}] \textup{Matrix budget.} If $\sup_H\E_H\sum_iy_iy_i^\top\preceq N_{\rm q}\Sigma_{\rm b}$, where $\Sigma_{\rm b}\succ0$ has eigenvalues $\varsigma_1\le\dots\le\varsigma_d$, then as $L\to\infty$
+\[
+\sup_H\E_H\nrm{\hH-H}_F^2\ge\frac{\sxi^2}{N_{\rm q}}\sum_{k\le l}\frac{2}{\varsigma_k+\varsigma_l}\,(1-o(1)),\qquad \sup_H\E_H\nrm{\hH-H}^2\ge\frac{\sxi^2\tr\Sigma_{\rm b}^{-1}}{2N_{\rm q}}\,(1-o(1)).
+\]
+The first right-hand side is exactly the Frobenius risk of $\hH_{\rm GM}$ on the fixed design $\Sh=\Sigma_{\rm b}$ with $n=N_{\rm q}$.
+\end{enumerate}
+\end{proposition}
+
+The design enters only through its (expected) second moment, because the Fisher information of a Gaussian linear model does not depend on $H$: there is nothing to learn about where to look. Adaptivity can therefore gain at most a constant factor, and in Frobenius norm it gains nothing at leading order. A non-adaptive isotropic design with the same energy attains the rate $\sxi d/\sqrt{\mathcal E}$ of (a)--(b) up to a constant (\cref{prop:exact-rate}(a)). X11 measures a largest adaptive gain of $1.01$ over a fixed spherical design.
+
+\paragraph{Minimal population.}
+For one round of exploration from the seed, the energy is at most $nr^2$, so \cref{prop:adaptive}(a) and \cref{lem:explore-winf} pin down the population.
+
+\begin{theorem}[Minimal population under a budget]\label{thm:budget}
+Let all agents start at a seed $x_s$ and move at most $r$ per round, and let $d\ge2$ and $L\ge9\lambda$.
+\begin{enumerate}
+\item[\textup{(a)}] \textup{Necessary.} Every query-only strategy whose self-model is built after $T$ rounds from any of the queries made so far has $\P_H(\nrm{\hH-H}>\lambda/4)\ge1/8$ on some instance whenever $nQ_T<d^2\sxi^2/(\lambda^2r^2)$. If the self-model uses only the queries of round $T$ and the design of that round is fixed in advance, the same holds whenever $nT^2<d^2\sxi^2/(\lambda^2r^2)$. In particular, one round of exploration requires $n\ge d^2\sxi^2/(\lambda^2r^2)$.
+\item[\textup{(b)}] \textup{Bounded exploration.} Under \eqref{eq:explore-winf} and the conditions of \cref{lem:explore-winf}, with probability at least $1-\eta-e^{-u^2/2}$,
+\[
+\nrm{\hH_t-H}\le\beta\sqrt{\frac{\tr\Sh_t}{\lmin(\Sh_t)}}+\frac{192\,\sxi\sqrt{(d+2)(9d+2\ln(2/\eta))}}{s\sqrt n},
+\]
+and the first term can be replaced by $\nrm{\nabla^2e}\le\beta$ if $\nabla e$ is affine.
+\item[\textup{(c)}] \textup{Sufficient.} Let $\nabla e$ be affine, $\beta\le\lambda/8$ and $n$ even. If
+\[
+n\ge\max\Big\{n_{\min},\,73728\,d+2304\,u^2\Big\},\qquad n_{\min}:=\frac{1536^2\,\sxi^2(d+2)(9d+2\ln(2/\eta))}{\lambda^2r^2},
+\]
+then one round of \eqref{eq:explore-winf} from $x_s$ with $s:=1536\,\sxi\sqrt{(d+2)(9d+2\ln(2/\eta))}/(\lambda\sqrt n)\le r$ gives $\nrm{\hH_1-H}\le\lambda/4$ with probability at least $1-\eta-e^{-u^2/2}$.
+\end{enumerate}
+\end{theorem}
+
+Self-modelling after one round of exploration thus needs and suffices with $n=\Theta(d^2\sxi^2/(\lambda^2r^2))$ agents; the necessary and sufficient constants are $1$ and about $2\times10^7$ for large $d$, and X11 measures a transition at $n^\star\approx40\,d(d+2)\sxi^2/(\lambda^2r^2)$. In \cref{thm:diversity}(e) more agents meant less exploration per agent. Here exploration per agent is capped by $r$, and only the population can supply the missing information.
+
+\paragraph{Minimal number of rounds.}
+A self-model that pools rounds $1,\dots,T$ sees $nT$ queries with energy at most $nr^2Q_T\approx nr^2T^3/3$. Two regimes appear. If $n\gtrsim d$, agents moving straight out along fixed, balanced directions spread this energy isotropically, and $T\asymp\Upsilon^{2/3}$ rounds suffice: pooling lowers the necessary number of rounds from $\Theta(\Upsilon)$ (single-round self-model, \cref{thm:budget}(a)) to $\Theta(\Upsilon^{2/3})$, but does not remove it. If $n\lesssim d$, the energy bound cannot be attained. A path whose steps have length at most $r$ concentrates its second moment $\sum_jy_jy_j^\top$ in a few directions: its $p$-th eigenvalue is at most about $3T^3r^2/(\pi^2p^3)$, a discrete Wirtinger inequality (\cref{lem:path-kyfan}). To cover $d/n$ directions at radius of order $Tr$ each agent must therefore keep \emph{turning}, and the turning, not the energy, sets the number of rounds.
+
+\begin{theorem}[Minimal number of rounds with pooled history]\label{thm:min-rounds}
+Let all $n$ agents start at $x_s$, move at most $r$ per round and query once per round, and let the self-model use all $nT$ queries of rounds $1,\dots,T$. Let $d\ge2$ and $0\le\beta\le\lambda/8$. Let $T^\star=T^\star(n,\eta)$ be the least $T$ for which some query-only strategy attains $\nrm{\hH-H}\le\lambda/4$ with probability at least $1-\eta$ on every instance with affine $\nabla e$ and $\nrm{\nabla^2e}\le\beta$.
+\begin{enumerate}
+\item[\textup{(a)}] \textup{Energy.} If $L\ge9\lambda$ and $nQ_T<d^2\sxi^2/(\lambda^2r^2)$, every query-only strategy has $\P_H(\nrm{\hH-H}>\lambda/4)\ge1/8$ on some instance. Hence $T^\star\ge(3\Upsilon^2)^{1/3}-1$ for $\eta<1/8$.
+\item[\textup{(b)}] \textup{Turning.} Let $n\le d$ and $L\ge\lambda+\lambda\max\{4\sqrt d,16\Upsilon\}$. If $T<d/n$ or $T^3\le\Upsilon^2(d/n)^2/36$, every query-only strategy has $\P_H(\nrm{\hH-H}>\lambda/4)\ge1/8$ on some instance. Hence $T^\star\ge\max\{d/n,(\Upsilon^2(d/n)^2/36)^{1/3}\}$ for $\eta<1/8$.
+\item[\textup{(c)}] \textup{Designs.} Let $e^{-d}\le\eta<1$. For $n\ge d+1$, zero-sum frame rays give $T^\star\le\lceil(4608\,\Upsilon^2)^{1/3}\rceil$. For $n\le d$, rings give $T^\star\le\max\{\lceil d/n\rceil+2,\ \lceil(15360\,\pi^2\Upsilon^2(d/n)^2)^{1/3}\rceil\}$. Both designs are fixed in advance and move every agent by at most $r$ per round.
+\item[\textup{(d)}] \textup{Order.} Consequently, for $e^{-d}\le\eta<1/8$ and $L$ as in (a) and (b),
+\[
+T^\star\asymp\max\Big\{1,\ \frac dn,\ \Upsilon^{2/3}\max\Big\{1,\frac dn\Big\}^{2/3}\Big\},
+\]
+with universal constants.
+\item[\textup{(e)}] \textup{Constants.} Let $\beta=0$, $L\to\infty$ and fix $\eta\in(0,1)$. If $2n\mid d$, $d/n\to\infty$ and $d\sxi^2/(\lambda^2r^2)\to\infty$, then
+\[
+\Big(\frac{9\pi^2}8\Big)^{1/3}(1-o(1))\le T^\star\Big(\frac{n^3\lambda^2r^2}{d^4\sxi^2}\Big)^{1/3}\le\Big(\frac{32\pi^2}3\Big)^{1/3}(1+o(1)),
+\]
+an asymptotic ratio $(256/27)^{1/3}\approx2.12$. If $n\ge d+1$, $d\to\infty$ and $\Upsilon\to\infty$, then $24^{1/3}(1-o(1))\le T^\star(n\lambda^2r^2/(d^2\sxi^2))^{1/3}\le96^{1/3}(1+o(1))$, a ratio $4^{1/3}\approx1.59$.
+\end{enumerate}
+\end{theorem}
+
+The term $d/n$ in (d) is the rank requirement $nT\ge d$; it dominates only when $d\sxi^2/(\lambda^2r^2)\lesssim1$, i.e.\ when the noise is small compared with the budget. Otherwise the theorem gives $T^\star\asymp\Upsilon^{2/3}\max\{1,d/n\}^{2/3}$: the energy bound is attainable if and only if $n\gtrsim d$, and a population that is $c$ times smaller than $d$ needs $c^{2/3}$ times more rounds than the energy count predicts. The ring of (c) turns at constant speed through circles in a block of $\lceil d/(2n)\rceil$ coordinate pairs and returns to the seed at round $T$. Open arcs, which do not close the circles, needed $3$--$19\%$ fewer rounds than rings in X11, and for $n=d/2$ and large $T$ their pooled spectrum provably dominates that of the ring (\cref{lem:designs}(e)). For every fixed design the self-model error has an explicit Gaussian law, so the success probability of a design reduces to the norm of one Gaussian matrix (\cref{lem:designs}(c)).
+
+\begin{remark}[Finite-dimensional constants: a relaxation and a numerical certificate]\label{rem:specprog}
+The lower bounds of \cref{thm:min-rounds} use two families of constraints on the spectrum of the pooled second moment: the pooled discrete Wirtinger (Ky Fan) inequality and the energy. With an unknown intercept a third, \emph{spider} Ky Fan inequality applies; it accounts for the common mean of the queries (\cref{lem:spider}). \Cref{prop:specprog} shows that the minimum of the exact failure probability over the polytope cut out by these constraints is a valid lower bound for every query-only strategy; this statement is proved. Its numerical value is \emph{not} proved. We evaluate it with a branch-and-bound over grouped spectra that estimates failure probabilities from common Monte Carlo samples with a three-standard-error margin. This is a numerical certificate, not a proof (\cref{app:budget-cert}). For $d\in\{8,16\}$ and $n\le d$, open arcs need $1.08$--$1.23$ times the certified number of rounds (X12, \cref{fig:x12}). The asymptotic form of the relaxation is open.
+\end{remark}
+
+\paragraph{Explore, model, exploit under a budget.}
+Composing \cref{thm:budget,thm:winf} gives a recursive improver that works from a single seed and never violates the budget.
+
+\begin{corollary}[$W_\infty$ explore--model--exploit]\label{cor:explore-winf}
+Let all agents start at $x_s$, let $\nabla e$ be affine, $\beta\le\lambda/8$, and $D_s:=|x_s-\xh|$.
+\begin{enumerate}
+\item[\textup{(a)}] \textup{One round.} Let $n$ and $s$ be as in \cref{thm:budget}(c). Round~1 sets $x^i_1=M_{I,1/\LE,r-s}(x_s)+s\zeta^i$, the self-model $A=\hH$ is fitted from the queries of round~1, and later rounds use $M_{\hH,2/3,r}$. With probability at least $1-\eta-e^{-u^2/2}$ every agent satisfies $|x^i_t-\xh|\le\varepsilon$ after at most
+\[
+1+\Big\lceil2\sqrt{\kE}\,\frac{D_s+r}r\Big\rceil+\Big\lceil\frac{90}{19}\ln\frac{45\sqrt{\kE}\,r}{19\,\varepsilon}\Big\rceil
+\]
+rounds.
+\item[\textup{(b)}] \textup{$T$ rounds.} Let $e^{-d}\le\eta<1$, and let $T\ge(4608\,\Upsilon^2)^{1/3}$ (frame rays, $n\ge d+1$) or $T\ge\max\{\lceil d/n\rceil+2,(15360\,\pi^2\Upsilon^2(d/n)^2)^{1/3}\}$ (rings, $n\le d$). Exploring with that design for $T$ rounds, fitting $\hH$ from all $nT$ queries and exploiting with $M_{\hH,2/3,r}$ reaches $\varepsilon$ with probability at least $1-\eta$ within $T+\lceil2\sqrt{\kE}(D_s+Tr)/r\rceil+\lceil\frac{90}{19}\ln\frac{45\sqrt{\kE}\,r}{19\,\varepsilon}\rceil$ rounds; for the ring $D_s+Tr$ can be replaced by $D_s$.
+\end{enumerate}
+In both cases every agent moves at most $r$ in every round.
+\end{corollary}
+
+A fixed improver needs $\Theta(D_s/r)+\Theta(\kappa\log\frac r\varepsilon)$ rounds, the explore--model--exploit scheme $T+\Theta(D_s/r)+O(\log\kappa+\log\frac r\varepsilon)$, and a recursive improver that does not explore cannot model itself at all (\cref{lem:collapse-winf}). Part (b) trades population for rounds: shrinking $n$ by a factor $c$ costs only a factor $c^{1/3}$ in exploration rounds while $n\gtrsim d$. At $\kappa=1000$, X11 needs 88 rounds for explore--model--exploit against 12909 for the fixed improver.

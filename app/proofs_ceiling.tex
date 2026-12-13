@@ -1,0 +1,44 @@
+\section{Proofs for \texorpdfstring{\cref{sec:setup,sec:ceiling}}{Sections 2-3}}\label{app:ceiling}
+
+\subsection{Three basic lemmas}
+
+\begin{lemma}[Potential JKO acts agent by agent]\label{lem:agentwise}
+Let $\Phi:\R^d\to\R$ be continuous and suppose that for every $x$ the map $y\mapsto\Phi(y)+\frac1{2\tau}|y-x|_A^2$ has a unique minimiser $P(x)$. Then for every $\mu\in\Pc$, $P_\#\mu\in\argmin_\nu\int\Phi\,d\nu+\frac1{2\tau}\WA^2(\mu,\nu)$, and $(\id,P)_\#\mu$ is an optimal coupling of $\mu$ and $P_\#\mu$.
+\end{lemma}
+\begin{proof}
+Let $m(x):=\min_y[\Phi(y)+|x-y|_A^2/(2\tau)]$. For any $\nu$ and $\pi\in\Pi(\mu,\nu)$, $\int\Phi\,d\nu+\frac1{2\tau}\int|x-y|^2_Ad\pi=\int[\Phi(y)+\frac{|x-y|^2_A}{2\tau}]d\pi\ge\int m\,d\mu$; taking the infimum over $\pi$ bounds the objective below by $\int m\,d\mu$. For $\nu=P_\#\mu$, $\WA^2(\mu,P_\#\mu)\le\int|x-P(x)|_A^2d\mu$, so the objective is at most $\int m\,d\mu$ and equality holds. If $(\id,P)_\#\mu$ were not optimal, the inequality would be strict and the objective would fall below $\int m\,d\mu$, a contradiction. Uniqueness and Berge's maximum theorem make $P$ continuous, hence measurable.
+\end{proof}
+
+\begin{lemma}[Proximal contraction]\label{lem:prox}
+If $f\in C^1(\R^d)$ is $m_f$-strongly convex, then $\prox_{\tau f}(x):=\argmin_yf(y)+\frac1{2\tau}|y-x|^2$ is $(1+\tau m_f)^{-1}$-Lipschitz and its unique fixed point is $\argmin f$.
+\end{lemma}
+\begin{proof}
+With $p=\prox(x)$, $p'=\prox(x')$, the optimality conditions $x-p=\tau\nabla f(p)$ and $x'-p'=\tau\nabla f(p')$ give $\ip{(x-x')-(p-p')}{p-p'}\ge\tau m_f|p-p'|^2$, so $(1+\tau m_f)|p-p'|^2\le|x-x'||p-p'|$. And $p=x$ iff $\nabla f(x)=0$.
+\end{proof}
+
+\begin{lemma}[Perturbed proximal step]\label{lem:perturbed}
+Let $V\in C^1$ be $\lambda$-strongly convex with minimiser $\xs$ and $g\in\R^d$. If $z=x-\tau\nabla V(z)-\tau g$, then $z=\prox_{\tau V}(x-\tau g)$ and $|z-\xs|\le(|x-\xs|+\tau|g|)/(1+\tau\lambda)$.
+\end{lemma}
+\begin{proof}
+The equation is the optimality condition of $\prox_{\tau V}$ at $x-\tau g$, whose solution is unique. By \cref{lem:prox} and $\prox_{\tau V}(\xs)=\xs$, $|z-\xs|\le|x-\tau g-\xs|/(1+\tau\lambda)$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:ceiling}}{Theorem 1}}
+
+\emph{(a)} Let $\Psi(\mu)=F(\mu)+E_t(\mu)+\frac1{2\tau}\Wtwo^2(\mu,\mu_t)$, so $\mu_{t+1}\in\argmin\Psi$. Fix $\nu\in\Pc$ and let $T_0,T_1$ be optimal maps from $\mu_t$ to $\mu_{t+1}$ and to $\nu$ (in general, use a three-plan with first marginal $\mu_t$; the argument is unchanged). Set $\mu^s=((1-s)T_0+sT_1)_\#\mu_t$ and $D:=\nrm{T_1-T_0}_{L^2(\mu_t)}\ge\Wtwo(\mu_{t+1},\nu)$. Three estimates hold:
+\begin{enumerate}
+\item $\Wtwo^2(\mu^s,\mu_t)\le(1-s)\Wtwo^2(\mu_{t+1},\mu_t)+s\Wtwo^2(\nu,\mu_t)-s(1-s)D^2$;
+\item $F(\mu^s)\le(1-s)F(\mu_{t+1})+sF(\nu)-\frac\lambda2s(1-s)D^2$ by $\lambda$-convexity along the generalised geodesic;
+\item coupling $\mu^s$ and $\mu_{t+1}$ through $x\mapsto(T_s(x),T_0(x))$ gives $W_1(\mu^s,\mu_{t+1})\le sD$, hence $E_t(\mu^s)-E_t(\mu_{t+1})\le\delta sD$ by \eqref{eq:gap}.
+\end{enumerate}
+From $\Psi(\mu_{t+1})\le\Psi(\mu^s)$, dividing by $s$ and letting $s\downarrow0$,
+\[
+0\le F(\nu)-F(\mu_{t+1})-\frac\lambda2D^2+\frac1{2\tau}\big[\Wtwo^2(\nu,\mu_t)-\Wtwo^2(\mu_{t+1},\mu_t)-D^2\big]+\delta D .
+\]
+Young's inequality $\delta D\le\frac\lambda4D^2+\frac{\delta^2}\lambda$ leaves the coefficient $-(\frac\lambda4+\frac1{2\tau})$ on $D^2$, and $D\ge\Wtwo(\mu_{t+1},\nu)$ gives
+$(\frac1{2\tau}+\frac\lambda4)\Wtwo^2(\mu_{t+1},\nu)\le\frac1{2\tau}\Wtwo^2(\nu,\mu_t)+F(\nu)-F(\mu_{t+1})-\frac1{2\tau}\Wtwo^2(\mu_{t+1},\mu_t)+\frac{\delta^2}\lambda$. Multiplying by $2\tau$ gives the stated inequality. With $\nu=\mus$, $F(\mus)\le F(\mu_{t+1})$, so $(1+\frac{\lambda\tau}2)W_{t+1}^2\le W_t^2+\frac{2\tau\delta^2}\lambda$ for $W_t:=\Wtwo(\mu_t,\mus)$; iterating, the geometric series sums to $\frac{2\tau\delta^2/\lambda}{\lambda\tau/2}=\frac{4\delta^2}{\lambda^2}$.
+
+\emph{(b)} Both instances of \cref{sec:ceiling} belong to $\Cls(\lambda,\delta)$, and $F_1+E_1$ and $F_2+E_2$ differ by the constant $\frac{\delta^2}{2\lambda}$. Every oracle process therefore produces the same law of $\mu_T$ on both, while $\Wtwo(\mus_1,\mus_2)=\delta/\lambda$. By the triangle inequality, $\E\Wtwo(\mu_T,\mus_1)+\E\Wtwo(\mu_T,\mus_2)\ge\delta/\lambda$, so one of the two is at least $\delta/(2\lambda)$. \qed
+
+\subsection{Proof of \texorpdfstring{\cref{cor:potential}}{Corollary 1}}
+By \cref{lem:agentwise} each agent makes the step $x_{t+1}=\argmin_yV(y)+e(y)+\frac1{2\tau}|y-x_t|^2$, whose optimality condition is $x_{t+1}=x_t-\tau\nabla V(x_{t+1})-\tau\nabla e(x_{t+1})$. \Cref{lem:perturbed} with $g=\nabla e(x_{t+1})$, $|g|\le\delta$, gives $|x_{t+1}-\xs|\le(|x_t-\xs|+\tau\delta)/(1+\tau\lambda)$; iterating and summing the geometric series gives the claim. On the instance $(F_1,e_1)$ the iteration converges to $\argmin(V+e_1)=\frac\delta\lambda u$, at distance exactly $\delta/\lambda$. \qed

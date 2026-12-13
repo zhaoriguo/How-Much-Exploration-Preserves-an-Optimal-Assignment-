@@ -1,0 +1,22 @@
+\section{Many verifiers: aggregation and the correlation floor}\label{sec:aggregation}
+
+Let $m$ proposers start from the same population $\mu_t$, each with its own evaluator $\hF^{(j)}=F+\int e_j$, and let $P_j$ be the optimal map from $\mu_t$ to its proposal $\nu_j$. We aggregate by the barycentre \emph{based at $\mu_t$}: $\bar\nu=\bar P_\#\mu_t$ with $\bar P=\sum_jw_jP_j$.
+
+\begin{theorem}[Barycentric aggregation]\label{thm:aggregation}
+\begin{enumerate}
+\item[\textup{(a)}] \textup{Jensen with a diversity bonus.} Let $\mu_t$ be absolutely continuous and $F$ $\lambda$-convex along generalised geodesics ($\lambda\in\R$). Then
+\[
+F(\bar\nu)\le\sum_jw_jF(\nu_j)-\frac\lambda2\sum_jw_j\nrm{P_j-\bar P}^2_{L^2(\mu_t)} .
+\]
+For potential $F$ with $\lambda$-convex $V$ the same holds for empirical $\mu_t$.
+\item[\textup{(b)}] \textup{Per-agent ceiling.} Let $V\in C^2$ be $\lambda$-strongly convex with $\nabla V$ $L$-Lipschitz and $\nabla^2V$ $M$-Lipschitz, and $\nabla e_j=\nabla e_c+\nabla e'_j$ with $\sup|\nabla e_c|\le\delta_c$, $\sup|\nabla e'_j|\le\delta'$, each $\nabla e_j$ $\beta$-Lipschitz, $\beta<\lambda$. Let $P_j=\prox_{\tau(V+e_j)}$, $\dbar:=\sup_y|\sum_jw_j\nabla e_j(y)|$, $s:=2\tau\delta'/(1+\tau(\lambda-\beta))$ for $m\ge2$ ($s=0$ for $m=1$) and $\deff:=\dbar+\beta s+\frac M2s^2$. Then every agent satisfies
+\[
+|x_t-\xs|\le(1+\tau\lambda)^{-t}|x_0-\xs|+\frac{\deff}{\lambda},
+\]
+and $\deff=\dbar$ exactly when $V$ is quadratic and the $e_j$ are linear. The common error $e_c$ cancels from the proposal spread $s$.
+\item[\textup{(c)}] \textup{Correlation floor.} Over the class of (b), every protocol (any aggregation rule, any recursion depth, any randomisation) has $\sup\E\,\Wtwo(\mu_T,\delta_{\xs})\ge\delta_c/(2\lambda)$ for every $T$.
+\item[\textup{(d)}] \textup{Random individual biases.} If $\nabla e'_j\equiv u_j$ with $u_j$ i.i.d., $\E u_j=0$, $|u_j|\le\delta'$, and $w_j=1/m$, then with probability at least $1-\eta$, $\dbar\le\delta_c+\delta'(1+\sqrt{2\ln(1/\eta)})/\sqrt m$. With $\delta_c=\sqrt\rho\,\delta$ and $\delta'=\sqrt{1-\rho}\,\delta$ this is at most $\sqrt2(1+\sqrt{2\ln(1/\eta)})\,\delta\sqrt{\rho+(1-\rho)/m}$.
+\end{enumerate}
+\end{theorem}
+
+Part (a) is a precise answer to ``why many agents'': the aggregate is strictly better than the average proposal, by an amount that grows with the spread of the proposals, and the barycentre does not need to know which proposal is best (best-of-$m$ selection would itself be subject to the verification error). Computationally, the based barycentre needs $m$ independent two-marginal OT problems and one average, $\tilde O(mn^2/\varepsilon^2)$ in total, whereas a general $W_2$ barycentre requires multi-marginal OT, whose greedy multi-marginal Sinkhorn costs $O(m^3n^m\|C\|_\infty^2\log n/\varepsilon^2)$~\cite[Thm.~16]{lin2022multimarginal}. Parts (b)--(d) say that adding verifiers helps only through the independent part of their errors: errors shared across agents, which are common in practice because LLMs agree on about 60\% of their joint mistakes and more so as they grow~\cite{kim2025correlated}, set a floor that no number of agents removes. This predicts that aggregation over agents built on the same base model saturates at small $m$, and that mixing base models lowers the floor.

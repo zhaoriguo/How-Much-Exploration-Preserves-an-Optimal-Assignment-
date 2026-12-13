@@ -1,0 +1,34 @@
+\section{The verification ceiling}\label{sec:ceiling}
+
+Let $\Cls(\lambda,\delta)$ be the class of pairs $(F,e)$ with $F$ lower semicontinuous and $\lambda$-convex along generalised geodesics ($\lambda>0$), minimiser $\mus_F$, and $\Lip(e)\le\delta$. Consider JKO self-improvement under the evaluator,
+\begin{equation}\label{eq:jko}
+\mu_{t+1}\in\argmin_{\mu\in\Pc}\ \hF_t(\mu)+\frac1{2\tau}\Wtwo^2(\mu,\mu_t).
+\end{equation}
+
+\begin{theorem}[Verification ceiling]\label{thm:ceiling}
+\textup{(a) Upper bound.} For $(F,e_t)\in\Cls(\lambda,\delta)$, every $\nu\in\Pc$ and every $t$,
+\begin{multline*}
+\Big(1+\frac{\lambda\tau}{2}\Big)\Wtwo^2(\mu_{t+1},\nu)\le\Wtwo^2(\mu_t,\nu)\\
++2\tau\big[F(\nu)-F(\mu_{t+1})\big]-\Wtwo^2(\mu_{t+1},\mu_t)+\frac{2\tau\delta^2}{\lambda}.
+\end{multline*}
+Consequently $\Wtwo^2(\mu_T,\mus)\le(1+\frac{\lambda\tau}2)^{-T}\Wtwo^2(\mu_0,\mus)+\frac{4\delta^2}{\lambda^2}$ and $\limsup_T\Wtwo(\mu_T,\mus)\le2\delta/\lambda$.
+
+\textup{(b) Lower bound.} For every process in the oracle model and every $T$,
+\[
+\sup_{(F,e)\in\Cls(\lambda,\delta)}\ \E\,\Wtwo(\mu_T,\mus_F)\ \ge\ \frac{\delta}{2\lambda}.
+\]
+\end{theorem}
+
+The lower bound uses an indistinguishable pair: $F_1(\mu)=\int\frac\lambda2|x|^2d\mu$ with $e_1(x)=-\delta\ip{u}{x}$, and $F_2(\mu)=\int\frac\lambda2|x-\frac\delta\lambda u|^2d\mu$ with $e_2$ constant. The two evaluators differ by a constant, so every process produces the same law of $\mu_T$ on both instances, while the minimisers are $\delta/\lambda$ apart. For potential objectives the constant in (a) improves to the tight value.
+
+\begin{corollary}[Potential objectives; tight ceiling]\label{cor:potential}
+Let $F=\int V\,d\mu$ with $V\in C^1$ $\lambda$-strongly convex with minimiser $\xs$, and $e\in C^1$ with $\sup|\nabla e|\le\delta$ and $V+e$ strictly convex. Then every agent of \eqref{eq:jko} satisfies
+\[
+|x_t-\xs|\le(1+\tau\lambda)^{-t}|x_0-\xs|+\frac\delta\lambda .
+\]
+The constant is attained by the instance $(F_1,e_1)$ above, so for potential objectives the minimax ceiling lies in $[\frac{\delta}{2\lambda},\frac{\delta}{\lambda}]$.
+\end{corollary}
+
+\begin{remark}[Special cases]\label{rem:ceiling-special}
+In the Gaussian/linear-regression case the iteration converges to $\argmin\hF$, the verifier's ``knowledge centre'' of Yi et al.~\cite{yi2026knowledge}, at distance exactly the ceiling. The factor $(1+\lambda\tau/2)^{-t}$ gives the exponential law of Sun et al.~\cite{sun2026solververifier} and identifies its plateau as $F^\star+O(\delta^2/\lambda)$. Adding an anchor $\alpha\Wtwo^2(\cdot,\mu_{\rm data})$ to $F$ replaces $\lambda$ by $\lambda+2\alpha$, which recovers the stabilising effect of real data reported by Bertrand et al.~\cite{bertrand2024stability}. \todo{Write these reductions out in the appendix (proposal Cor.~1.1 is marked partial).}
+\end{remark}

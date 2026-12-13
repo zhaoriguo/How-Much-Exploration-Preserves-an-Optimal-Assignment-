@@ -1,0 +1,61 @@
+% Artificial Intelligence (Elsevier) submission, elsarticle class, numbered references (elsarticle-num).
+% Scope: core results -- verification ceiling, recursion (rate and W-infinity), diversity, aggregation,
+% self-modelling under a budget, drift separation, inexact implementation; experiments X1-X4, X7, X10-X13;
+% real-system case studies R1-R5 (sec:cases, app:cases; scripts in ../case_studies).
+% Proofs, notation and experiment details are appendices of this document.
+% Split-off blocks (composition, safety, specialisation, consensus) live in ../_work/split (see its README);
+% the full IEEE version with every block is commit bf0d28c.
+\documentclass[preprint,12pt]{elsarticle}
+\input{preamble}
+\journal{Artificial Intelligence}
+
+\begin{document}
+\begin{frontmatter}
+\title{Depth Buys Rate, Not the Ceiling: An Optimal-Transport Theory of Recursive Self-Improvement under Imperfect Verification}
+
+\author[xmut]{Zhaori Guo\corref{cor1}}
+\ead{zhaoriguo@xmut.edu.cn}
+\author[ga]{Gennaro Auricchio}
+\cortext[cor1]{Corresponding author.}
+\address[xmut]{Department of Artificial Intelligence, Xiamen University of Technology, Xiamen, China}
+\address[ga]{\todo{Affiliation of Gennaro Auricchio; confirm author list and order.}}
+
+\begin{abstract}
+\input{sec/abstract}
+\end{abstract}
+
+\begin{keyword}
+Recursive self-improvement \sep optimal transport \sep Wasserstein gradient flows \sep JKO scheme \sep $\infty$-Wasserstein distance \sep imperfect verification \sep multi-agent systems
+\end{keyword}
+\end{frontmatter}
+
+\input{sec/intro}
+\input{sec/setup}
+\input{sec/ceiling}
+\input{sec/recursion}
+\input{sec/diversity}
+\input{sec/budget}
+\input{sec/aggregation}
+\input{sec/drift}
+\input{sec/implementation}
+\input{sec/numerics}
+\input{sec/casestudies}
+\input{sec/related}
+\input{sec/discussion}
+
+\appendix
+\input{app/notation}
+\input{app/proofs_ceiling}
+\input{app/proofs_recursion}
+\input{app/proofs_diversity}
+\input{app/proofs_budget}
+\input{app/proofs_aggregation}
+\input{app/proofs_drift}
+\input{app/proofs_implementation}
+\input{app/experiments}
+\input{app/casestudies}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,21 @@
+\section{Drifting tasks: why the transport cost should be \texorpdfstring{$W_\infty$}{W-infinity}}\label{sec:drift}
+
+Self-improvement targets move: task distributions shift and benchmarks are replaced. Let the objective drift at constant velocity, $V_t(x)=V(x-\xs_t)$ with $\xs_{t+1}=\xs_t+v$, where $V$ is $\lambda$-strongly convex and $L$-smooth with $\min V=V(0)=0$. At round $t+1$ the agent sees $V_{t+1}$ and moves from $x_t$. We compare the quadratic-cost JKO step $x_{t+1}=\argmin_yV_{t+1}(y)+\frac1{2\tau}|y-x_t|_A^2$ ($\tau<\infty$) with the $W_\infty$-JKO step $x_{t+1}\in\argmin_{|y-x_t|\le r}V_{t+1}(y)$. Both act agent by agent, so it suffices to track one agent; write $z_t:=x_t-\xs_t$ for its tracking error and $V(z_t)$ for its excess loss.
+
+\begin{theorem}[Separation under drift]\label{thm:drift}
+\begin{enumerate}
+\item[\textup{(i)}] \textup{Quadratic cost has a tracking floor.} For every $\tau<\infty$ and $A=I$, $z_t\to z_\infty$ at rate $(1+\tau\lambda)^{-t}$, where $\nabla V(z_\infty)=-v/\tau$, and
+\[
+\frac{|v|^2}{2L\tau^2}\le V(z_\infty)\le\frac{|v|^2}{2\lambda\tau^2}.
+\]
+For quadratic $V(z)=\frac12z^\top Hz$ and any metric $A$, exactly $z_\infty=-\frac1\tau H^{-1}Av$ and $V(z_\infty)=\frac1{2\tau^2}\nrm{H^{-1/2}Av}^2$; a learned metric $A=H$ leaves the floor $\frac{v^\top Hv}{2\tau^2}>0$. Adding a $W_\infty$ trust region of radius $r>|v|$ to the quadratic cost does not change the unique stationary lag, which is locally attracting.
+\item[\textup{(ii)}] \textup{$W_\infty$-JKO tracks exactly.} Let $V$ be $\lambda$-strongly convex (smoothness is not needed) and $|v|<r$, and set $\Delta:=r-|v|$. In each round either $z_{t+1}=0$, or $\sqrt{V(z_{t+1})}\le\sqrt{V(z_t)}-\Delta\sqrt{\lambda/2}$; once $z_t=0$ it stays $0$. The migration phase $N_0$ satisfies
+\[
+\frac{|z_0|}{r+|v|}\le N_0\le\Big\lceil\frac{\sqrt{V(z_0)}}{\Delta\sqrt{\lambda/2}}\Big\rceil+1\le\Big\lceil\frac{\sqrt\kappa\,|z_0|}{\Delta}\Big\rceil+1 .
+\]
+At $|v|=r$, $V(z_t)$ is non-increasing but need not reach $0$.
+\item[\textup{(iii)}] \textup{Speed limit.} If every agent moves at most $r$ per round, then $|z_t|\ge t(|v|-r)-|z_0|$; for $|v|>r$ every such method fails to track.
+\end{enumerate}
+\end{theorem}
+
+Hence $|v|=r$ is an exact threshold, and $W_\infty$-JKO tracks every drift that any bounded-modification method can track. The proof of (ii) compares with the feasible point that first follows the drift by $v$ and spends the remaining budget $\Delta$ moving towards the optimum: drift then costs displacement budget but no ``energy''. With a linear verification error that moves with the task, the $W_\infty$-JKO error after migration equals exactly the ceiling $|\xh_t-\xs_t|\le\delta/\lambda$ of \cref{cor:potential}, while quadratic-cost JKO adds a $\Theta(|v|/\tau)$ lag on top. \Cref{thm:drift} is the non-stationary dual of \cref{thm:rate}: learning the geometry changes only the rate, whereas a quadratic transport cost \emph{adds} a ceiling term on moving targets. This is why the transport cost in our process is the $W_\infty$ indicator, and why \cref{thm:winf} places the learned metric in the proposal model rather than in the transport cost.

@@ -1,0 +1,32 @@
+\section{Real-system case studies}\label{sec:cases}
+
+The planted instances of \cref{sec:numerics} confirm the constants, but they are built to satisfy the assumptions. We now ask whether the predicted phenomena survive in real learning systems, where nothing is planted: real data, real learners, and evaluators whose error comes from finite samples rather than from a chosen function $e$. We use three public data sets---forest cover type (covertype, $581{,}012\times54$)~\cite{blackard1999covertype}, California housing ($20{,}640\times8$)~\cite{pace1997sparse}, and the scikit-learn learners~\cite{pedregosa2011sklearn}---and five self-improving systems, each matched to one result. In every case the \emph{world} $F$ is the loss on a large pool of real data, and the \emph{verifier} $\hF$ is what a self-improving system can actually afford: a finite validation set, a minibatch gradient, or a sliding window. The verification error $e=\hF-F$ is then measured, not assumed. \Cref{tab:cases} summarises the outcomes, \cref{fig:cases} shows the ceiling study, and \cref{app:cases} gives the designs, all figures and the cases where a prediction needed reinterpretation.
+
+\begin{table}[!t]
+\centering
+\footnotesize
+\caption{Real-system case studies. All learners are trained on real data; the verifier error is a finite-sample effect, not a planted function.}
+\label{tab:cases}
+\begin{tabular}{@{}p{1.25cm}p{3.6cm}p{3.2cm}p{5.0cm}@{}}
+\toprule
+Case & System and verifier & Prediction & Measured \\
+\midrule
+R1 (\cref{thm:ceiling,thm:rate}) & population improving an $\ell_2$-logistic model by proximal steps; verifier = $n_{\rm val}$ validation samples (covertype, California) & ceiling $\propto$ verifier resolution $\propto n_{\rm val}^{-1/2}$; learned metric changes the rate, not the fixed point & ceiling slope $-0.498$ (covertype), first-order prediction $|H^{-1}\nabla e(\xs)|$ within $10$--$25\%$; recursive 11 rounds vs fixed 3390 (covertype) and 2040 (California), same limit to four digits; verifier excess $10^{-11}$ while true excess stays at the ceiling \\
+R2 (\cref{thm:diversity,thm:budget}) & Hessian self-model from real minibatch gradients ($b=128$, covertype, $d=55$) & error $\propto n^{-1/2}$ at fixed spread; collapse without exploration; $\Theta(d^2)$ agents per round & slope $-0.54$; U-shape in the exploration radius with optimum shrinking in $n$; without exploration $\lmin(\Sh)$ falls $1.4\times10^{14}$-fold and the error grows $9\times10^6$-fold; minimal population $/\sxi^2\propto d^{2.13}$; explore--model--exploit 4--10 rounds vs 92 \\
+R3 (\cref{thm:aggregation}) & 32 proposers, each minimising its own validation loss; barycentre of proposals (covertype; MLPs in prediction space) & error $\propto\sqrt{\rho+(1-\rho)/m}$; Jensen with diversity bonus & law within $0.5\%$ for overlap $\rho\ge0.5$; disjoint samples still share a common bias ($\approx10\%$ of the MSE), so the effective $\rho\approx0.1$, as part (d) predicts for a common component; Jensen 5250/5250 \\
+R4 (\cref{thm:drift}) & real logistic landscape translated at speed $|v|$; California housing on windows sliding in longitude/latitude & quadratic-cost floor $\nabla G(z_\infty)=-v/\tau$; $W_\infty$ steps exact iff $r>|v|$ & floor matches the stationary equation to $7\times10^{-6}$ (quadratic formula off by $12\%$); 9/9 trust-region runs with $r>|v|$ reach $|z|\approx10^{-14}$; natural drift: lossless once $r\ge$ the maximal speed ($5.1\times$ the mean) \\
+R5 (\cref{thm:ceiling}, oracle model) & model search over 400 gradient-boosting configurations scored on a validation subset (covertype), random and evolutionary & non-convex, discrete: Goodhart gap set by verifier resolution; agents sharing a verifier gain nothing & gap $1.30\to0.06$ accuracy points for $n_{\rm val}=100\to10^4$ (resolution slope $-0.51$); 16 agents sharing one verifier: $88.60\%$, flat in the number of agents; independent verifiers: $89.83\%$ (oracle $89.97\%$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{cs_r1_validation_ceiling.png}
+\caption{R1, verification ceiling on real learners (top: covertype; bottom: California housing). Left: the distance of the verifier's fixed point from the world optimum follows $n_{\rm val}^{-1/2}$ and the first-order prediction $|H^{-1}\nabla e(\xs)|$. Middle: fixed and recursive improvers reach the same ceiling, at very different rates. Right: the verifier's own loss keeps falling while the true loss plateaus.}
+\label{fig:cases}
+\end{figure}
+
+\paragraph{What carries over.} Four qualitative claims hold on every real system we tried. (1) \emph{The ceiling is a property of the verifier.} More rounds, a deeper improver, a different search procedure or more agents sharing the verifier do not move it (R1, R5). Only a better verifier moves it, at the predicted rate $n_{\rm val}^{-1/2}$, even for discrete, non-convex model search. (2) \emph{Depth buys rate.} The improver that learns its metric from the verifier's own curvature needs $11$ rounds instead of thousands and stops at the same point (R1). (3) \emph{Self-knowledge needs diversity.} The real minibatch noise reproduces the collapse of the population covariance and the $\Theta(d^2)$ population requirement (R2). (4) \emph{Bounded steps track drift exactly}, also on a non-quadratic landscape and under a natural, fluctuating geographic shift, provided the budget exceeds the largest speed (R4).
+
+\paragraph{What the real systems add.} Three observations go beyond the planted experiments. First, the worst-case constant $\delta/\lambda$ is loose on real data, because $\lambda$ is the smallest curvature (here the regulariser), whereas the instance-wise first-order ceiling $|H^{-1}\nabla e(\xs)|$ is accurate. Second, verifiers built from disjoint samples are \emph{not} independent in the sense of \cref{thm:aggregation}: every finite-sample minimiser carries the same estimator bias. This bias is the common component $\delta_c$ of part (d), and it sets an aggregation floor that more proposers cannot remove (R3). Third, for $r<|v|$ the lag grows linearly but faster than $(|v|-r)t$ when the landscape is anisotropic, because the ball minimiser spends its radius on stiff directions. \Cref{thm:drift}(iii) asserts only the lower bound $t(|v|-r)-|z_0|$, which holds in every run (R4).

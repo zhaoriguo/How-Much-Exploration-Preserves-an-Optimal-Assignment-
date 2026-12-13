@@ -1,0 +1,72 @@
+% ---------------------------------------------------------------------------
+% Notation macros (single source of truth; see Appendix A "Notation").
+% Conventions fixed here and used in every section and appendix:
+%   d            dimension of the behaviour space (proposal used D for the embedding; unified to d)
+%   n            number of agents (population size);  m  number of verifiers / proposers
+%   \mu_t        population measure at round t;  x_t^i  position of agent i
+%   F, V         true objective (functional / potential);  e_t  verification error;  \hat f = V + e
+%   \delta       Lipschitz constant of e (verification gap);  \beta  Lipschitz constant of \nabla e
+%   \lambda, L   strong convexity / smoothness of V;  \kappa = L/\lambda
+%   \lambda_E, L_E, \kappa_E   constants of \hat f (proposal: \kappa_I = \kappa_E)
+%   A, \tau      metric and step of the improver;  \lambda_A, L_A, \kappa_A, \kappa_\tau
+%   r            W_infinity budget (per-agent, per-round displacement)
+%   \sigma_\xi   query noise;  s  exploration scale;  \hat\Sigma  population covariance (denominator n)
+%   \rho         error correlation across verifiers (Theorem 5) -- NOT the drift slack
+%   v, z_t, \Delta   drift velocity, tracking error z_t = x_t - x_t^\star, slack \Delta = r - |v|
+%                (proposal used e_t for the tracking error and \rho for the slack; renamed to avoid clashes)
+%   \theta       trust-region multiplier (proposal used \mu)
+% ---------------------------------------------------------------------------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\Pc}{\mathcal{P}_2}
+\newcommand{\Wtwo}{W_2}
+\newcommand{\Winf}{W_\infty}
+\newcommand{\WA}{W_{2,A}}
+\newcommand{\hF}{\widehat F}
+\newcommand{\hf}{\hat f}
+\newcommand{\xs}{x^\star}
+\newcommand{\xh}{\hat x}
+\newcommand{\mus}{\mu^\star}
+\newcommand{\hH}{\widehat H}
+\newcommand{\Sh}{\widehat\Sigma}
+\newcommand{\sxi}{\sigma_\xi}
+\newcommand{\deff}{\delta_{\mathrm{eff}}}
+\newcommand{\dbar}{\bar\delta}
+\newcommand{\kE}{\kappa_E}
+\newcommand{\kA}{\kappa_A}
+\newcommand{\kt}{\kappa_\tau}
+\newcommand{\lE}{\lambda_E}
+\newcommand{\LE}{L_E}
+\newcommand{\lA}{\lambda_A}
+\newcommand{\LA}{L_A}
+\newcommand{\lmin}{\lambda_{\min}}
+\newcommand{\lmax}{\lambda_{\max}}
+\newcommand{\nrm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Tfix}{T_{\mathrm{fix}}}
+\newcommand{\Trec}{T_{\mathrm{rec}}}
+\newcommand{\Nfix}{N_{\mathrm{fix}}}
+\newcommand{\Nrec}{N_{\mathrm{rec}}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Fix}{Fix}
+\DeclareMathOperator{\prox}{prox}
+\DeclareMathOperator{\Lip}{Lip}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\TV}{TV}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Cls}{\mathcal{C}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+% Added with proposal Theorems 9-10 (consensus / elite entropy)
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\Beff}{B_{\mathrm{eff}}}
+\newcommand{\esc}{\varepsilon_{\mathrm{sc}}}
+\newcommand{\eim}{\varepsilon_{\mathrm{im}}}
